@@ -1,8 +1,16 @@
 import { Resend } from 'resend'
 import { NextResponse } from 'next/server'
+import { EMAIL } from '@/lib/data'
 
-const TO_EMAIL = 'matejcikmathias@gmail.com'
-const FROM_EMAIL = 'Portfolio Contact <onboarding@resend.dev>'
+/*
+ * Environment
+ *   RESEND_API_KEY      required, secret (set in .env.local and in Vercel → Settings → Environment Variables)
+ *   CONTACT_TO_EMAIL    optional, where messages are delivered (defaults to the public address in lib/data.ts)
+ *   CONTACT_FROM_EMAIL  optional, sender shown in the inbox; must be on a domain verified in Resend.
+ *                       The default onboarding@resend.dev only delivers to the Resend account owner's own address.
+ */
+const TO_EMAIL = process.env.CONTACT_TO_EMAIL || EMAIL
+const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>'
 
 const MAX_NAME = 100
 const MAX_EMAIL = 200
@@ -39,6 +47,11 @@ export async function POST(req: Request) {
     body = await req.json()
   } catch {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+  }
+
+  // Honeypot: a hidden field people never fill in. Report success so bots move on.
+  if (asTrimmedString(body.website)) {
+    return NextResponse.json({ success: true })
   }
 
   const name = asTrimmedString(body.name)
@@ -87,12 +100,12 @@ export async function POST(req: Request) {
       subject: `[Portfolio] ${subject.replace(/[\r\n]+/g, ' ')}`,
       text:    `Name: ${name}\nEmail: ${email}\n\n${message}`,
       html: `
-        <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#03060f;color:#e2eaf4;border-radius:12px;">
-          <p style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#3d5a7a;margin-bottom:24px;">New message from portfolio</p>
-          <h2 style="font-size:20px;font-weight:700;margin-bottom:4px;color:#e2eaf4;">${safeSubject}</h2>
-          <p style="font-size:13px;color:#38bdf8;margin-bottom:24px;">${safeName} &lt;${safeEmail}&gt;</p>
-          <div style="border-top:1px solid rgba(99,179,237,0.12);padding-top:20px;">
-            <p style="font-size:14px;line-height:1.75;color:#7a9bbf;">${safeMessage}</p>
+        <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#03070d;color:#eceff2;border-radius:12px;">
+          <p style="font-size:12px;color:#8c97a5;margin:0 0 24px;">New message from your portfolio</p>
+          <h2 style="font-size:20px;font-weight:700;margin:0 0 4px;color:#eceff2;">${safeSubject}</h2>
+          <p style="font-size:13px;color:#7fd8ec;margin:0 0 24px;">${safeName} &lt;${safeEmail}&gt;</p>
+          <div style="border-top:1px solid rgba(236,239,242,0.12);padding-top:20px;">
+            <p style="font-size:14px;line-height:1.75;color:#c9d1da;margin:0;">${safeMessage}</p>
           </div>
         </div>
       `,
