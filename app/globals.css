@@ -83,3 +83,7 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+
+/* If scripts never run, the loading screen still gets out of the way. */
+@keyframes intro-fallback { to { visibility: hidden; } }
+.intro-fallback { animation: intro-fallback 0s 5s forwards; }

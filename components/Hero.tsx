@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { motion, useTransform } from 'framer-motion'
+import { useIntroDone } from '@/lib/intro'
 import { EASE_OUT, useScrollProgress } from './fx/primitives'
 
 const OceanScene = dynamic(() => import('./three/OceanScene'), { ssr: false })
@@ -18,15 +19,24 @@ function LocalTime() {
   return <span suppressHydrationWarning>{time}</span>
 }
 
+// Hero entrance runs as variants, started once the loading screen lifts.
 const rise = (delay: number) => ({
-  initial: { y: '140%' },
-  animate: { y: '0%' },
-  transition: { delay, duration: 1.1, ease: EASE_OUT },
+  variants: {
+    hidden: { y: '140%' },
+    show:   { y: '0%', transition: { delay, duration: 1.1, ease: EASE_OUT } },
+  },
+})
+const fade = (delay: number, extra: Record<string, number> = {}) => ({
+  variants: {
+    hidden: { opacity: 0, ...extra },
+    show:   { opacity: 1, y: 0, scale: 1, transition: { delay, duration: 1, ease: EASE_OUT } },
+  },
 })
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null)
   const [active, setActive] = useState(true)
+  const ready = useIntroDone()
 
   useEffect(() => {
     const el = ref.current
@@ -53,13 +63,11 @@ export default function Hero() {
       </motion.div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-void to-transparent" />
 
-      <motion.div style={{ y, opacity }} className="relative z-10 flex h-full flex-col justify-end pb-8 md:pb-10">
+      <motion.div style={{ y, opacity }} initial="hidden" animate={ready ? 'show' : 'hidden'} className="relative z-10 flex h-full flex-col justify-end pb-8 md:pb-10">
         <div className="container-wide">
           <motion.p
             className="mb-5 max-w-[40ch] text-[clamp(1rem,1.3vw,1.2rem)] leading-relaxed text-mist md:mb-7"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 1, ease: EASE_OUT }}
+            {...fade(0.5, { y: 12 })}
           >
             Designer and developer of websites, booking systems and mobile apps. Skipper on the side.
           </motion.p>
@@ -67,10 +75,10 @@ export default function Hero() {
           <div className="flex items-end justify-between gap-6">
             <h1 className="type-wide text-[clamp(2.6rem,10vw,10.5rem)] text-ink">
               <span className="-mt-[0.18em] block overflow-hidden pb-[0.04em] pt-[0.18em]">
-                <motion.span className="block" {...rise(0.3)}>Mathias</motion.span>
+                <motion.span className="block" {...rise(0.05)}>Mathias</motion.span>
               </span>
               <span className="-mt-[0.18em] block overflow-hidden pb-[0.04em] pt-[0.18em]">
-                <motion.span className="block" {...rise(0.42)}>Matejčík</motion.span>
+                <motion.span className="block" {...rise(0.17)}>Matejčík</motion.span>
               </span>
             </h1>
 
@@ -79,9 +87,7 @@ export default function Hero() {
               href="#work"
               aria-label="See my work"
               className="group relative mb-[1vw] hidden h-24 w-24 shrink-0 items-center justify-center rounded-full border border-[var(--line-bright)] text-ink transition-colors duration-500 hover:border-signal hover:text-signal md:flex lg:h-28 lg:w-28"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.9, duration: 0.9, ease: EASE_OUT }}
+              {...fade(0.6, { scale: 0.8 })}
             >
               <svg viewBox="-50 -50 100 100" className="absolute inset-1.5 transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:rotate-90" aria-hidden>
                 {Array.from({ length: 36 }).map((_, i) => (
@@ -96,9 +102,7 @@ export default function Hero() {
 
           <motion.div
             className="type-meta mt-8 flex flex-col gap-2 border-t border-[var(--line)] pt-4 text-mist sm:flex-row sm:justify-between md:mt-10"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.1, duration: 1 }}
+            {...fade(0.75)}
           >
             <span>Liptovský Mikuláš, SK</span>
             <span>Local time <LocalTime /></span>

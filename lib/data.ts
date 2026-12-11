@@ -14,6 +14,15 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    slug:     'krovmat',
+    title:    'Krovmat',
+    kind:     'Website',
+    summary:  'Website for a family roofing company that has worked in Liptovský Mikuláš since 1998.',
+    href:     'https://krovmat.eu',
+    image:    '/projects/krovmat.jpg',
+    imageFit: 'browser',
+  },
+  {
     slug:     'logbook',
     title:    'LogBook',
     kind:     'iOS app',
@@ -57,15 +66,6 @@ export const PROJECTS: Project[] = [
     summary:  'Website, reservations and guest forms for a chalet in Demänovská Dolina, redesigned in 2026.',
     href:     'https://chataclaudia.sk',
     image:    '/projects/chataclaudia.jpg',
-    imageFit: 'browser',
-  },
-  {
-    slug:     'krovmat',
-    title:    'Krovmat',
-    kind:     'Website',
-    summary:  'Website for a family roofing company that has worked in Liptovský Mikuláš since 1998.',
-    href:     'https://krovmat.eu',
-    image:    '/projects/krovmat.jpg',
     imageFit: 'browser',
   },
   {

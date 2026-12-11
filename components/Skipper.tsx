@@ -30,7 +30,7 @@ function wavePath(layer: number, t: number) {
   return `${d} L${W} ${H} Z`
 }
 
-function Sea() {
+export function Sea({ drift = false }: { drift?: boolean }) {
   const wrap = useRef<HTMLDivElement>(null)
   const paths = useRef<(SVGPathElement | null)[]>([])
   const boat = useRef<SVGGElement>(null)
@@ -41,7 +41,8 @@ function Sea() {
     if (!inView) return
     const t = ms / 1000
     LAYERS.forEach((_, i) => paths.current[i]?.setAttribute('d', wavePath(i, t)))
-    const x = 90 + progress.get() * (W - 180)
+    // On a page without scrolling the boat drifts back and forth by itself.
+    const x = drift ? W / 2 + Math.sin(t * 0.12) * W * 0.36 : 90 + progress.get() * (W - 180)
     const y = waveY(FRONT, x, t)
     const slope = (waveY(FRONT, x + 6, t) - waveY(FRONT, x - 6, t)) / 12
     boat.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - 3.5).toFixed(1)}) rotate(${((Math.atan(slope) * 180) / Math.PI).toFixed(2)})`)
