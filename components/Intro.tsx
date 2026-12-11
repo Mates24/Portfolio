@@ -44,17 +44,20 @@ export default function Intro() {
           </p>
           <div className="relative mt-8 h-8 w-[min(260px,60vw)]">
             <div className="absolute inset-x-0 bottom-0 h-[2px] bg-void" />
-            <motion.svg
-              viewBox="-16 -30 32 30"
-              className="absolute bottom-[1px] h-7 w-7 -translate-x-1/2"
-              initial={{ left: '0%' }}
-              animate={{ left: '100%' }}
-              transition={{ duration: MIN_MS / 1000, ease: [0.45, 0, 0.25, 1] }}
-            >
+            {/* The track is the line minus the boat's width, so the whole hull stays on the line. */}
+            <div className="absolute inset-y-0 left-0 right-7">
+              <motion.svg
+                viewBox="-16 -30 32 30"
+                className="absolute bottom-[1px] h-7 w-7"
+                initial={{ left: '0%' }}
+                animate={{ left: '100%' }}
+                transition={{ duration: MIN_MS / 1000, ease: [0.45, 0, 0.25, 1] }}
+              >
               <path d="M-1 -4 L-1 -28 L-12 -4 Z" fill="currentColor" />
               <path d="M2 -25 L12 -4 L2 -4 Z" fill="currentColor" />
-              <path d="M-15 -3 L15 -3 L10 2 L-11 2 Z" fill="currentColor" />
-            </motion.svg>
+                <path d="M-15 -3 L15 -3 L10 2 L-11 2 Z" fill="currentColor" />
+              </motion.svg>
+            </div>
           </div>
         </motion.div>
       )}

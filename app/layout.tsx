@@ -19,7 +19,11 @@ const wide = Archivo({
   display: 'swap',
 })
 
-const BASE_URL = 'https://portfolio-eight-brown-77.vercel.app'
+// Absolute URLs for link previews. NEXT_PUBLIC_SITE_URL wins when set (e.g. a custom domain);
+// otherwise Vercel's production domain for this project, then localhost for local builds.
+const BASE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -74,7 +78,7 @@ export const metadata: Metadata = {
       'Software engineer and designer building websites, mobile apps for iOS and Android, and brands, from first sketch to launch. Licensed skipper and maker of LogBook. Based in Liptovský Mikuláš, Slovakia.',
     images: [
       {
-        url: '/og-image.png',
+        url: '/og-image-2026.png',
         width: 1200,
         height: 630,
         alt: 'Mathias Matejčík — Engineer, Designer & Skipper',
@@ -87,7 +91,7 @@ export const metadata: Metadata = {
     title: 'Mathias Matejčík — Engineer, Designer & Skipper',
     description:
       'Websites, mobile apps and brands, from first sketch to launch. Licensed skipper and maker of LogBook.',
-    images: ['/og-image.png'],
+    images: ['/og-image-2026.png'],
   },
 
   robots: {
