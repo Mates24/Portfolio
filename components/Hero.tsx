@@ -66,10 +66,10 @@ export default function Hero() {
 
           <div className="flex items-end justify-between gap-6">
             <h1 className="type-wide text-[clamp(2.6rem,10vw,10.5rem)] text-ink">
-              <span className="block overflow-hidden pb-[0.04em]">
+              <span className="-mt-[0.18em] block overflow-hidden pb-[0.04em] pt-[0.18em]">
                 <motion.span className="block" {...rise(0.3)}>Mathias</motion.span>
               </span>
-              <span className="block overflow-hidden pb-[0.04em]">
+              <span className="-mt-[0.18em] block overflow-hidden pb-[0.04em] pt-[0.18em]">
                 <motion.span className="block" {...rise(0.42)}>Matejčík</motion.span>
               </span>
             </h1>

@@ -53,7 +53,7 @@ export function RevealLines({
       transition={{ staggerChildren: 0.08, delayChildren: delay }}
     >
       {lines.map((line, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.06em]">
+        <span key={i} className="-mt-[0.18em] block overflow-hidden pb-[0.06em] pt-[0.18em]">
           <motion.span
             className="block"
             variants={{ hidden: { y: '105%' }, show: { y: '0%', transition: { duration: 1, ease: EASE_OUT } } }}
