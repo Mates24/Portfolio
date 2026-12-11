@@ -51,7 +51,7 @@ export default function Hero() {
       >
         <OceanScene active={active} />
       </motion.div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-void via-[rgba(3,7,13,0.6)] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-void to-transparent" />
 
       <motion.div style={{ y, opacity }} className="relative z-10 flex h-full flex-col justify-end pb-8 md:pb-10">
         <div className="container-wide">

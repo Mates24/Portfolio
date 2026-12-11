@@ -36,97 +36,82 @@ function rng(seed: number) {
   }
 }
 
-const SONAR = new THREE.Color('#5ee7ff')
-const DEEP  = new THREE.Color('#123a6b')
-const SAIL  = new THREE.Color('#bff4ff')
+/* Palette: the site's flag blue for the sea, signal yellow for moonlight. */
+const SEA_DEEP  = new THREE.Color('#0b2152')
+const SEA_MID   = new THREE.Color('#1f4fa8')
+const SEA_LIGHT = new THREE.Color('#6b95dc')
+const MOONLIGHT = new THREE.Color('#f2c230')
+const HORIZON   = new THREE.Color('#0c1a38')
 
-/* ── Particle ocean ─────────────────────────────────────────── */
+/* ── Faceted ocean ──────────────────────────────────────────
+   A solid low-poly surface: every triangle is flat-shaded by its own
+   normal (from screen-space derivatives), so the swell reads as facets. */
 function Ocean({ dense, speed, moonX }: { dense: boolean; speed: number; moonX: number }) {
   const mat = useRef<THREE.ShaderMaterial>(null)
   const geometry = useMemo(() => {
-    const cols = dense ? 190 : 110
-    const rows = dense ? 150 : 90
-    const W = 90, D = 70
-    const pos = new Float32Array(cols * rows * 3)
-    const rnd = new Float32Array(cols * rows)
-    const random = rng(7)
-    let k = 0
-    for (let i = 0; i < cols; i++) {
-      for (let j = 0; j < rows; j++) {
-        pos[k * 3]     = (i / (cols - 1) - 0.5) * W
-        pos[k * 3 + 1] = 0
-        pos[k * 3 + 2] = (j / (rows - 1) - 0.5) * D - 18
-        rnd[k] = random()
-        k++
-      }
-    }
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    g.setAttribute('aRnd', new THREE.BufferAttribute(rnd, 1))
+    const g = new THREE.PlaneGeometry(90, 70, dense ? 120 : 70, dense ? 90 : 56)
+    g.rotateX(-Math.PI / 2)
+    g.translate(0, 0, -18)
     return g
   }, [dense])
 
   const uniforms = useMemo(() => ({
-    uTime:  { value: 0 },
-    uSize:  { value: dense ? 58 : 70 },
-    uPR:    { value: 1 },
-    uDeep:  { value: DEEP },
-    uSonar: { value: SONAR },
-    uMoon:  { value: new THREE.Color('#dcecff') },
-    uMoonX: { value: moonX },
-  }), [dense, moonX])
+    uTime:    { value: 0 },
+    uDeep:    { value: SEA_DEEP },
+    uMid:     { value: SEA_MID },
+    uLight:   { value: SEA_LIGHT },
+    uMoon:    { value: MOONLIGHT },
+    uHorizon: { value: HORIZON },
+    uMoonX:   { value: moonX },
+  }), [moonX])
 
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     if (!mat.current) return
     mat.current.uniforms.uTime.value += dt * speed
-    mat.current.uniforms.uPR.value = state.viewport.dpr
   })
 
   return (
-    <points geometry={geometry} frustumCulled={false}>
+    <mesh geometry={geometry} frustumCulled={false}>
       <shaderMaterial
         ref={mat}
         uniforms={uniforms}
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
         vertexShader={/* glsl */ `
           ${WAVE_GLSL}
-          uniform float uTime; uniform float uSize; uniform float uPR;
-          attribute float aRnd;
-          varying float vH; varying float vDist; varying float vRnd; varying float vX;
+          uniform float uTime;
+          varying vec3 vWorld; varying float vH; varying float vDist;
           void main() {
             vec3 p = position;
             float h = wave(p.xz, uTime);
             p.y += h;
-            vH = h; vRnd = aRnd; vX = p.x;
-            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            vH = h;
+            vec4 w = modelMatrix * vec4(p, 1.0);
+            vWorld = w.xyz;
+            vec4 mv = viewMatrix * w;
             vDist = -mv.z;
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = uSize * uPR * (0.6 + aRnd * 0.6) / vDist;
           }
         `}
         fragmentShader={/* glsl */ `
-          uniform vec3 uDeep; uniform vec3 uSonar; uniform vec3 uMoon; uniform float uMoonX; uniform float uTime;
-          varying float vH; varying float vDist; varying float vRnd; varying float vX;
+          uniform vec3 uDeep; uniform vec3 uMid; uniform vec3 uLight; uniform vec3 uMoon; uniform vec3 uHorizon; uniform float uMoonX;
+          varying vec3 vWorld; varying float vH; varying float vDist;
           void main() {
-            float d = length(gl_PointCoord - 0.5);
-            if (d > 0.5) discard;
-            float core = smoothstep(0.5, 0.0, d);
-            float crest = smoothstep(-0.2, 0.75, vH);
-            vec3 col = mix(uDeep, uSonar, crest);
-            // moonlight path on the water, widening toward the viewer
-            float width = mix(1.5, 6.0, 1.0 - smoothstep(10.0, 55.0, vDist));
-            float streak = exp(-pow((vX - uMoonX * smoothstep(5.0, 55.0, vDist)) / width, 2.0));
-            col = mix(col, uMoon, streak * 0.8 * crest);
-            float twinkle = 0.75 + 0.25 * sin(uTime * 3.0 + vRnd * 40.0);
-            float fog = 1.0 - smoothstep(26.0, 62.0, vDist);
-            float nearFade = smoothstep(3.0, 9.5, vDist);
-            gl_FragColor = vec4(col * 1.2, core * fog * nearFade * (0.4 + crest * 0.8 + streak * 0.5) * twinkle);
+            vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+            if (n.y < 0.0) n = -n;
+            // low light from the moon's side: a level facet gets ~0.3, tilted ones swing either way
+            vec3 L = normalize(vec3(uMoonX * 0.02, 0.3, -1.0));
+            float lit = smoothstep(0.0, 0.62, dot(n, L));
+            vec3 col = mix(uDeep, uMid, smoothstep(0.25, 0.6, lit));
+            col = mix(col, uLight, smoothstep(0.68, 0.95, lit) * 0.75);
+            // moon path: facets turned toward the moon catch yellow, in a lane that narrows to the horizon
+            float lane = exp(-pow((vWorld.x - uMoonX * smoothstep(5.0, 55.0, vDist)) / mix(1.2, 5.0, 1.0 - smoothstep(10.0, 55.0, vDist)), 2.0));
+            col = mix(col, uMoon, lane * smoothstep(0.42, 0.8, lit) * 0.95);
+            col = mix(col, uHorizon, smoothstep(28.0, 62.0, vDist));
+            gl_FragColor = vec4(col, 1.0);
+            #include <colorspace_fragment>
           }
         `}
       />
-    </points>
+    </mesh>
   )
 }
 
@@ -209,7 +194,7 @@ function Stars({ mobile }: { mobile: boolean }) {
           void main() {
             vPhase = aPhase; vTint = aTint; vY = position.y;
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            gl_PointSize = aSize * 1.7 * uPR;
+            gl_PointSize = aSize * 1.1 * uPR;
           }
         `}
         fragmentShader={/* glsl */ `
@@ -218,7 +203,7 @@ function Stars({ mobile }: { mobile: boolean }) {
           void main() {
             float d = length(gl_PointCoord - 0.5);
             if (d > 0.5) discard;
-            float core = pow(smoothstep(0.5, 0.0, d), 1.8);
+            float core = 1.0 - smoothstep(0.28, 0.5, d);
             float twinkle = 0.82 + 0.18 * sin(uTime * (1.2 + vPhase * 2.0) + vPhase * 40.0);
             vec3 col = mix(vec3(0.84, 0.91, 1.0), vec3(1.0, 0.8, 0.6), vTint);
             float haze = smoothstep(0.5, 7.0, vY); // dimmer near the horizon
@@ -227,43 +212,6 @@ function Stars({ mobile }: { mobile: boolean }) {
         `}
       />
     </points>
-  )
-}
-
-/* ── Hologram material ──────────────────────────────────────── */
-function useHologram(color: THREE.Color, opacity = 1, seams = 0) {
-  return useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        uniforms: { uColor: { value: color }, uTime: { value: 0 }, uOpacity: { value: opacity }, uSeams: { value: seams } },
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        vertexShader: /* glsl */ `
-          varying vec3 vN; varying vec3 vView; varying vec3 vLocal;
-          void main() {
-            vec4 w = modelMatrix * vec4(position, 1.0);
-            vLocal = position;
-            vN = normalize(mat3(modelMatrix) * normal);
-            vView = normalize(cameraPosition - w.xyz);
-            gl_Position = projectionMatrix * viewMatrix * w;
-          }
-        `,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uColor; uniform float uOpacity; uniform float uSeams;
-          varying vec3 vN; varying vec3 vView; varying vec3 vLocal;
-          void main() {
-            float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vView))), 2.2);
-            // horizontal sail seams, fixed in the sail's own space (they move with the sail, never scroll)
-            float f = fract(vLocal.y * 3.2);
-            float seam = uSeams * (1.0 - smoothstep(0.0, 0.06, min(f, 1.0 - f)));
-            float a = (0.06 + fres * 0.85 + seam * 0.22) * uOpacity;
-            gl_FragColor = vec4(uColor * (0.8 + fres * 1.2), a);
-          }
-        `,
-      }),
-    [color, opacity, seams],
   )
 }
 
@@ -347,12 +295,12 @@ const HEEL = 0.05       // slight lean from the wind
 function Sailboat({ position, speed, scale = 1 }: { position: [number, number, number]; speed: number; scale?: number }) {
   const time  = useRef(0)
 
-  const hullMat = useHologram(SONAR, 1.35)
-  const sailMat = useHologram(SAIL, 0.9, 1)
+  const hullMat = useMemo(() => new THREE.MeshLambertMaterial({ color: '#0b0f16' }), [])
+  const sparMat = useMemo(() => new THREE.MeshLambertMaterial({ color: '#c9ced6' }), [])
+  const sailMat = useMemo(() => new THREE.MeshLambertMaterial({ color: '#eceff2', side: THREE.DoubleSide }), [])
 
   const geo = useMemo(() => {
     const hull = makeHull(40, 14)
-    const hullWire = new THREE.WireframeGeometry(makeHull(16, 5))
     // Both sails bulge to leeward (−x), the same side the boom swings to.
     const main = makeSail(
       new THREE.Vector3(0, 0.5, MAST_Z), new THREE.Vector3(0, 3.6, MAST_Z), new THREE.Vector3(0, 0.55, -1.75),
@@ -391,14 +339,14 @@ function Sailboat({ position, speed, scale = 1 }: { position: [number, number, n
     }
     const deck = new THREE.EdgesGeometry(deckCap)
     const edgeMat = (opacity: number) =>
-      new THREE.LineBasicMaterial({ color: '#d9f9ff', transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false })
+      new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity })
     const mainLine = new THREE.Line(main.outline, edgeMat(0.9))
     const jibLine  = new THREE.Line(jib.outline, edgeMat(0.75))
     const rig = new THREE.LineSegments(
       rigging,
-      new THREE.LineBasicMaterial({ color: '#a6ecf8', transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.LineBasicMaterial({ color: '#c9ced6', transparent: true, opacity: 0.6 }),
     )
-    return { hull, hullWire, main: main.surface, jib: jib.surface, mainLine, jibLine, deck, deckCap, rig }
+    return { hull, main: main.surface, jib: jib.surface, mainLine, jibLine, deck, deckCap, rig }
   }, [])
 
   const float = useRef<THREE.Group>(null)
@@ -436,27 +384,20 @@ function Sailboat({ position, speed, scale = 1 }: { position: [number, number, n
     <group position={[position[0], 0, position[2]]} scale={scale}>
       <group ref={float}>
         <group ref={hull} rotation={[0, YAW, 0]}>
-          {/* Solid inner hull + deck: hides the water behind the boat so it reads as floating */}
-          <mesh geometry={geo.hull} renderOrder={-1}>
-            <meshBasicMaterial color="#0d2a40" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={2} polygonOffsetUnits={2} />
-          </mesh>
-          <mesh geometry={geo.deckCap} renderOrder={-1}>
-            <meshBasicMaterial color="#12324a" side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={2} polygonOffsetUnits={2} />
-          </mesh>
           <mesh geometry={geo.hull} material={hullMat} />
-          <lineSegments geometry={geo.hullWire}>
-            <lineBasicMaterial color="#5ee7ff" transparent opacity={0.18} blending={THREE.AdditiveBlending} depthWrite={false} />
-          </lineSegments>
+          <mesh geometry={geo.deckCap}>
+            <meshLambertMaterial color="#1a2230" side={THREE.DoubleSide} />
+          </mesh>
           <lineSegments geometry={geo.deck}>
-            <lineBasicMaterial color="#5ee7ff" transparent opacity={0.8} blending={THREE.AdditiveBlending} depthWrite={false} />
+            <lineBasicMaterial color="#f2c230" />
           </lineSegments>
           {/* mast + boom */}
-          <mesh position={[0, 1.9, MAST_Z]} material={hullMat}>
+          <mesh position={[0, 1.9, MAST_Z]} material={sparMat}>
             <cylinderGeometry args={[0.022, 0.03, 3.8, 8]} />
           </mesh>
           {/* boom: pivots at the mast together with the mainsail */}
           <group position={[0, 0.52, MAST_Z]} rotation={[0, MAIN_TRIM, 0]}>
-            <mesh position={[0, 0, -1.0]} rotation={[Math.PI / 2, 0, 0]} material={hullMat}>
+            <mesh position={[0, 0, -1.0]} rotation={[Math.PI / 2, 0, 0]} material={sparMat}>
               <cylinderGeometry args={[0.02, 0.02, 2.0, 6]} />
             </mesh>
           </group>
@@ -466,41 +407,18 @@ function Sailboat({ position, speed, scale = 1 }: { position: [number, number, n
           <primitive object={geo.jibLine} />
           <primitive object={geo.rig} />
         </group>
-        {/* glow halo on the water */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -FREEBOARD - 0.02, 0]}>
-        <circleGeometry args={[2.6, 48]} />
-        <shaderMaterial
-          transparent
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          vertexShader={`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
-          fragmentShader={`varying vec2 vUv; void main(){ float d = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(0.37, 0.9, 1.0, pow(1.0 - d, 3.0) * 0.18); }`}
-        />
-      </mesh>
       </group>
     </group>
   )
 }
 
-/* ── Moon with a soft halo ──────────────────────────────────── */
+/* ── Moon: a flat signal-yellow disc ───────────────────────── */
 function Moon({ position }: { position: [number, number, number] }) {
   return (
-    <group position={position}>
-      <mesh>
-        <circleGeometry args={[1.5, 48]} />
-        <meshBasicMaterial color="#eef5ff" toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0, -0.1]}>
-        <planeGeometry args={[26, 26]} />
-        <shaderMaterial
-          transparent
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          vertexShader={`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
-          fragmentShader={`varying vec2 vUv; void main(){ float d = length(vUv - 0.5) * 2.0; float a = pow(max(1.0 - d, 0.0), 4.0) * 0.55; gl_FragColor = vec4(0.72, 0.86, 1.0, a); }`}
-        />
-      </mesh>
-    </group>
+    <mesh position={position}>
+      <circleGeometry args={[1.5, 64]} />
+      <meshBasicMaterial color="#f2c230" toneMapped={false} />
+    </mesh>
   )
 }
 
@@ -545,6 +463,9 @@ export default function OceanScene({ active }: { active: boolean }) {
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       camera={{ position: [0, 2.1, 9.5], fov: isMobile ? 62 : 48, near: 0.1, far: 200 }}
     >
+      <ambientLight intensity={1.6} />
+      <directionalLight position={isMobile ? [-7, 9.5, -46] : [30, 14, -46]} intensity={1.6} color="#fff4d6" />
+      <directionalLight position={[-6, 8, 10]} intensity={0.9} color="#9db8ec" />
       <Stars mobile={isMobile} />
       <Moon position={isMobile ? [-7, 9.5, -46] : [30, 14, -46]} />
       <Ocean dense={!isMobile} speed={speed} moonX={isMobile ? -7 : 30} />

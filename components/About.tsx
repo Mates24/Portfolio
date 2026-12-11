@@ -11,7 +11,7 @@ function Route({ children }: { children: string }) {
         <motion.path
           d="M4 14 C 40 4, 70 22, 104 12 S 168 6, 194 14"
           fill="none"
-          stroke="#ff8a4c"
+          stroke="#f2c230"
           strokeWidth="3.2"
           strokeLinecap="round"
           initial={{ pathLength: 0 }}
@@ -22,7 +22,7 @@ function Route({ children }: { children: string }) {
       </svg>
       <motion.span
         aria-hidden
-        className="absolute bottom-[-0.27em] right-[calc(3%-0.1em)] h-[0.2em] w-[0.2em] rounded-full border-[0.05em] border-[#ff8a4c] bg-void"
+        className="absolute bottom-[-0.27em] right-[calc(3%-0.1em)] h-[0.2em] w-[0.2em] rounded-full border-[0.05em] border-signal bg-void"
         initial={{ scale: 0 }}
         whileInView={{ scale: 1 }}
         viewport={{ once: true, margin: '-120px' }}

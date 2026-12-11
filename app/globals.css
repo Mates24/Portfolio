@@ -11,10 +11,8 @@
   --color-void:    #03070d;
   --color-abyss:   #070d17;
   --color-deep:    #0b1422;
-  --color-sonar:   #7fd8ec;   /* instrument cyan: 3D sea and the chart only */
   --color-signal:  #f2c230;   /* signal-flag yellow: the one UI accent */
   --color-flag:    #1f4fa8;   /* signal-flag blue (flag M) */
-  --color-flare:   #ff8a4c;
   --color-ink:     #eceff2;
   --color-mist:    #b3bbc5;
   --color-fog:     #747e8a;
@@ -50,7 +48,7 @@ body {
   overflow-x: clip;
 }
 
-::selection { background: var(--color-ink); color: var(--color-void); }
+::selection { background: var(--color-signal); color: var(--color-void); }
 
 .container-wide {
   width: 100%;
