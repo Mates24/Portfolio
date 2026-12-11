@@ -2,19 +2,19 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EMAIL } from '@/lib/data'
-import { ArrowUpRight, EASE_OUT, FadeUp, SectionTitle } from './fx/primitives'
+import { ArrowUpRight, EASE_OUT, FadeUp, RevealLines } from './fx/primitives'
 
 type FormState = 'idle' | 'loading' | 'success' | 'error'
 
 const TOPICS = ['Website', 'E-shop', 'Mobile app', 'Booking system', 'Brand and design', 'Something else']
 
-const inputCls = 'mt-3 w-full bg-transparent text-[19px] text-ink outline-none md:text-[21px]'
+const inputCls = 'mt-3 w-full bg-transparent text-[19px] text-void outline-none md:text-[21px]'
 
-/* One ruled cell of the form grid: label on top, field below. The cell you are in lights up. */
+/* One ruled cell of the form grid: label on top, field below. The cell you are in turns paler. */
 function Cell({ label, htmlFor, className = '', children }: { label: string; htmlFor?: string; className?: string; children: ReactNode }) {
   return (
-    <div className={`group bg-void p-5 transition-colors duration-300 focus-within:bg-[#0a1019] md:p-7 ${className}`}>
-      <label htmlFor={htmlFor} className="block text-[14px] text-mist transition-colors duration-300 group-focus-within:text-signal">
+    <div className={`group bg-signal p-5 transition-colors duration-300 focus-within:bg-[#f7d76a] md:p-7 ${className}`}>
+      <label htmlFor={htmlFor} className="type-meta block font-semibold text-[rgba(3,7,13,0.65)] transition-colors duration-300 group-focus-within:text-void">
         {label}
       </label>
       {children}
@@ -54,20 +54,20 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="py-24 md:py-36">
+    <section id="contact" className="bg-signal py-24 text-void md:py-36">
       <div className="container-wide">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <SectionTitle lines={['Write to me']} />
-          <FadeUp delay={0.1} className="md:text-right">
-            <a href={`mailto:${EMAIL}`} className="group inline-flex items-center gap-2 text-[clamp(1.05rem,1.6vw,1.3rem)] text-ink">
+        <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
+          <RevealLines className="type-wide text-[clamp(1.9rem,6.4vw,6.6rem)]" lines={['Got a project?', 'Write to me.']} />
+          <FadeUp delay={0.1} className="lg:pb-3 lg:text-right">
+            <a href={`mailto:${EMAIL}`} className="group inline-flex items-center gap-2 text-[clamp(1.1rem,1.7vw,1.4rem)] font-semibold">
               <span className="link-line">{EMAIL}</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-            <p className="mt-2 text-[15px] text-mist">I usually reply within a day.</p>
+            <p className="mt-2 text-[16px] text-[rgba(3,7,13,0.7)]">I usually reply within a day.</p>
           </FadeUp>
         </div>
 
-        <FadeUp delay={0.15} className="mt-12 md:mt-16">
+        <FadeUp delay={0.15} className="mt-14 md:mt-20">
           <AnimatePresence mode="wait">
             {state === 'success' ? (
               <motion.div
@@ -76,23 +76,16 @@ export default function Contact() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.5, ease: EASE_OUT }}
-                className="rounded-2xl border border-[var(--line-bright)] p-8 md:p-14"
+                className="border-2 border-void p-8 md:p-14"
               >
-                <p className="font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-ink">
-                  Thanks, your message is on its way.
-                </p>
-                <p className="mt-4 text-mist">I&apos;ll reply to the address you gave me.</p>
-                <button onClick={() => setState('idle')} className="link-line mt-8 text-[15px] text-mist hover:text-ink">
+                <p className="type-wide text-[clamp(1.8rem,3.6vw,3.2rem)]">Message received.</p>
+                <p className="mt-4 text-[17px] text-[rgba(3,7,13,0.75)]">Thanks for writing. I&apos;ll reply to the address you gave me.</p>
+                <button onClick={() => setState('idle')} className="link-line mt-8 text-[15px] font-semibold">
                   Write another message
                 </button>
               </motion.div>
             ) : (
-              <motion.form
-                key="form"
-                onSubmit={handleSubmit}
-                exit={{ opacity: 0 }}
-                className="relative overflow-hidden rounded-2xl border border-[var(--line-bright)]"
-              >
+              <motion.form key="form" onSubmit={handleSubmit} exit={{ opacity: 0 }} className="relative border-2 border-void">
                 <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
                   <label>
                     Website
@@ -100,8 +93,8 @@ export default function Contact() {
                   </label>
                 </div>
 
-                {/* 1px gaps over a lighter background draw the rules between the cells */}
-                <div className="grid grid-cols-1 gap-px bg-[var(--line-bright)] md:grid-cols-2">
+                {/* 1px gaps over a dark background draw the rules between the cells */}
+                <div className="grid grid-cols-1 gap-px bg-void md:grid-cols-2">
                   <Cell label="Name" htmlFor="c-name">
                     <input id="c-name" name="name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
                   </Cell>
@@ -109,9 +102,9 @@ export default function Contact() {
                     <input id="c-email" name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
                   </Cell>
 
-                  <fieldset className="bg-void p-5 md:col-span-2 md:p-7">
+                  <fieldset className="bg-signal p-5 md:col-span-2 md:p-7">
                     <legend className="sr-only">What do you need?</legend>
-                    <p aria-hidden className="text-[14px] text-mist">What do you need?</p>
+                    <p aria-hidden className="type-meta font-semibold text-[rgba(3,7,13,0.65)]">What do you need?</p>
                     <div className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
                       {TOPICS.map((t) => {
                         const on = topic === t
@@ -121,11 +114,11 @@ export default function Contact() {
                             type="button"
                             aria-pressed={on}
                             onClick={() => setTopic(on ? null : t)}
-                            className={`flex items-center gap-2.5 text-[16px] transition-colors duration-300 ${on ? 'text-ink' : 'text-mist hover:text-ink'}`}
+                            className="flex items-center gap-2.5 text-[16px] font-medium"
                           >
-                            <span className={`flex h-3.5 w-3.5 items-center justify-center border transition-colors duration-300 ${on ? 'border-signal bg-signal' : 'border-[rgba(236,239,242,0.4)]'}`}>
+                            <span className={`flex h-4 w-4 items-center justify-center border-2 border-void transition-colors duration-300 ${on ? 'bg-void' : ''}`}>
                               {on && (
-                                <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-void" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                                <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-signal" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
                                   <path d="M2.5 6.2 5 8.5 9.5 3.5" />
                                 </svg>
                               )}
@@ -151,7 +144,7 @@ export default function Contact() {
                   </Cell>
 
                   {state === 'error' && (
-                    <p role="alert" className="bg-void px-5 py-4 text-[15px] text-red-300 md:col-span-2 md:px-7">
+                    <p role="alert" className="bg-signal px-5 py-4 text-[15px] font-semibold text-[#8a1c12] md:col-span-2 md:px-7">
                       Something went wrong. Please try again or email me at {EMAIL}.
                     </p>
                   )}
@@ -159,19 +152,20 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={state === 'loading'}
-                    className="group flex items-center justify-between bg-ink px-5 py-5 text-left text-[17px] font-medium text-void transition-colors duration-300 hover:bg-signal disabled:cursor-not-allowed disabled:opacity-70 md:col-span-2 md:px-7 md:py-6"
+                    className="group flex items-center justify-between bg-void px-5 py-6 text-left text-ink transition-colors duration-300 hover:bg-[#151a22] disabled:cursor-not-allowed disabled:opacity-70 md:col-span-2 md:px-7 md:py-7"
                   >
-                    {state === 'loading' ? 'Sending…' : 'Send message'}
-                    <svg className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M3 8h10M9 4l4 4-4 4" />
-                    </svg>
+                    <span className="type-wide text-[clamp(1.3rem,2.4vw,2rem)]">{state === 'loading' ? 'Sending…' : 'Send message'}</span>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-signal text-void transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1">
+                      <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M3 8h10M9 4l4 4-4 4" />
+                      </svg>
+                    </span>
                   </button>
                 </div>
               </motion.form>
             )}
           </AnimatePresence>
         </FadeUp>
-
       </div>
     </section>
   )

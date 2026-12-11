@@ -1,6 +1,6 @@
 'use client'
-import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useSpring } from 'framer-motion'
 import { EASE_OUT, SectionTitle } from './fx/primitives'
 
 const SERVICES = [
@@ -23,6 +23,11 @@ const BEARINGS = [-50, 0, 50]
 
 /* A compass-style dial: 72 ticks, cardinal marks, and a needle that swings to the active service. */
 function Dial({ active }: { active: number }) {
+  // Rotate with an SVG transform attribute so the needle pivots on the dial centre (0,0).
+  const bearing = useSpring(BEARINGS[active], { stiffness: 70, damping: 11 })
+  useEffect(() => { bearing.set(BEARINGS[active]) }, [active, bearing])
+  const needle = useRef<SVGGElement>(null)
+  useMotionValueEvent(bearing, 'change', (b) => needle.current?.setAttribute('transform', `rotate(${b})`))
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[460px]">
       <svg viewBox="-110 -110 220 220" className="absolute inset-0 h-full w-full" aria-hidden>
@@ -46,10 +51,10 @@ function Dial({ active }: { active: number }) {
           </text>
         ))}
         <circle r="62" fill="none" stroke="rgba(236,239,242,0.08)" />
-        <motion.g animate={{ rotate: BEARINGS[active] }} transition={{ type: 'spring', stiffness: 70, damping: 11 }}>
+        <g ref={needle} transform={`rotate(${BEARINGS[0]})`}>
           <line x1="0" y1="18" x2="0" y2="-86" stroke="#f2c230" strokeWidth="1.6" strokeLinecap="round" />
           <path d="M0 -92 L4 -82 L-4 -82 Z" fill="#f2c230" />
-        </motion.g>
+        </g>
         <circle r="3" fill="#f2c230" />
       </svg>
       <div className="absolute inset-0 flex items-end justify-center pb-[24%]">

@@ -72,17 +72,50 @@ function Chapter({ i, progress, chapter }: { i: number; progress: MotionValue<nu
   const pointerEvents = useTransform(opacity, (o) => (o > 0.5 ? 'auto' : 'none'))
   return (
     <motion.div style={{ opacity, y, pointerEvents }} className="absolute inset-0 flex flex-col justify-center">
-      <h3 className="max-w-[16ch] font-display text-[clamp(1.9rem,3.8vw,3.4rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink">
+      <h3 className="type-wide max-w-[14ch] text-[clamp(1.9rem,3.6vw,3.4rem)] text-ink">
         {chapter.title}
       </h3>
-      <p className="mt-5 max-w-[42ch] text-mist">{chapter.body}</p>
+      <p className="mt-6 max-w-[40ch] text-[17px] leading-relaxed text-mist">{chapter.body}</p>
       {chapter.cta && (
-        <a href={chapter.cta.href} target="_blank" rel="noopener noreferrer" className="group mt-7 inline-flex w-fit items-center gap-1.5 text-ink">
+        <a href={chapter.cta.href} target="_blank" rel="noopener noreferrer" className="group mt-8 inline-flex w-fit items-center gap-3 text-[16px] text-ink">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-signal text-void transition-transform duration-500 ease-[var(--ease-out)] group-hover:rotate-45">
+            <ArrowUpRight className="h-4 w-4" />
+          </span>
           <span className="link-line">{chapter.cta.label}</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       )}
     </motion.div>
+  )
+}
+
+/* A vertical chart ruler beside the chapters: one waypoint per chapter fills in as you sail past it,
+   and a small boat marker travels down the scale with the scroll. */
+function ChapterDot({ at, progress }: { at: number; progress: MotionValue<number> }) {
+  const from = Math.min(at, 0.97)
+  const fill = useTransform(progress, [from, from + 0.03], [0, 1])
+  return (
+    <span className="absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-flare bg-void" style={{ top: `${(at + 1 / (2 * CHAPTERS.length)) * 100}%` }}>
+      <motion.span className="absolute inset-[2px] rounded-full bg-flare" style={{ opacity: fill }} />
+    </span>
+  )
+}
+
+function ChapterRuler({ progress }: { progress: MotionValue<number> }) {
+  const top = useTransform(progress, [0, 1], ['4%', '96%'])
+  return (
+    <div aria-hidden className="relative my-[8vh] hidden w-4 shrink-0 lg:block">
+      <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[var(--line-bright)]" />
+      <div
+        className="absolute inset-y-0 left-1/2 w-2 -translate-x-[1px]"
+        style={{ background: 'repeating-linear-gradient(to bottom, rgba(236,239,242,0.3) 0 1px, transparent 1px 10px)' }}
+      />
+      {CHAPTERS.map((_, i) => <ChapterDot key={i} at={i / CHAPTERS.length} progress={progress} />)}
+      <motion.span className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ top }}>
+        <svg viewBox="-8 -10 16 20" className="h-4 w-3.5 rotate-180 text-signal" aria-hidden>
+          <path d="M0 -9 L6 7 L0 4 L-6 7 Z" fill="currentColor" />
+        </svg>
+      </motion.span>
+    </div>
   )
 }
 
@@ -255,10 +288,13 @@ export default function Skipper() {
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pb-6 pt-20 md:pb-10 md:pt-24">
         <div className="container-wide flex min-h-0 flex-1 flex-col">
           <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-6 lg:grid-cols-12 lg:grid-rows-1 lg:gap-16">
-            <div className="relative lg:col-span-5">
-              {CHAPTERS.map((c, i) => (
-                <Chapter key={i} i={i} progress={progress} chapter={c} />
-              ))}
+            <div className="relative flex lg:col-span-5">
+              <ChapterRuler progress={progress} />
+              <div className="relative flex-1 lg:pl-12">
+                {CHAPTERS.map((c, i) => (
+                  <Chapter key={i} i={i} progress={progress} chapter={c} />
+                ))}
+              </div>
             </div>
             <div className="lg:col-span-7">
               <Chart progress={progress} />
