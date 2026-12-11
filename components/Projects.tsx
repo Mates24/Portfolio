@@ -1,136 +1,129 @@
 'use client'
-import { useRef } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { motion, useTransform, type MotionValue } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
 import { PROJECTS, type Project } from '@/lib/data'
-import { ArrowUpRight, FadeUp, SectionTitle, useScrollProgress } from './fx/primitives'
+import { ArrowUpRight, EASE_OUT, FadeUp, SectionTitle } from './fx/primitives'
 
-function Card({
-  project,
-  index,
-  total,
-  progress,
-}: {
-  project: Project
-  index: number
-  total: number
-  progress: MotionValue<number>
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  // Entry: the card swings up from a tilted plane
-  const enter    = useScrollProgress({ target: ref, offset: ['start end', 'start start'] })
-  const rotateX  = useTransform(enter, [0, 1], [22, 0])
-  const imgScale = useTransform(enter, [0, 1], [1.12, 1])
+const hostname = (href: string) => new URL(href).hostname.replace(/^www\./, '')
 
-  // Stack: card i pins at progress i/(total-1); the next card covers it one step later.
-  const step        = 1 / (total - 1)
-  const start       = Math.min(index * step, 1)
-  const isLast      = index === total - 1
-  const targetScale = 1 - (total - index - 1) * 0.04
-  const scale       = useTransform(progress, isLast ? [0, 1] : [start, 1], [1, targetScale])
-  const dim         = useTransform(progress, isLast ? [0, 1] : [start + step * 0.3, Math.min(start + step, 1)], [0, isLast ? 0 : 0.6])
-
-  const isContain = project.imageFit === 'contain'
-  const isBrowser = project.imageFit === 'browser'
-
-  return (
-    <div ref={ref} className="sticky top-0 flex h-[100svh] items-center justify-center">
-      <motion.a
-        href={project.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ scale, rotateX, top: `calc(${index * 14}px - 2vh)`, transformPerspective: 1400, transformOrigin: '50% 0%', ['--glow' as string]: project.accent }}
-        className="group relative grid h-[min(80svh,660px)] w-full grid-rows-[45%_1fr] overflow-hidden rounded-2xl border border-[var(--line)] bg-abyss transition-[border-color,box-shadow] duration-700 hover:border-[rgba(var(--glow),0.45)] hover:shadow-[0_0_90px_-20px_rgba(var(--glow),0.45)] md:grid-cols-[1fr_1.45fr] md:grid-rows-1"
-      >
-        <div className="order-2 flex flex-col justify-between p-6 md:order-1 md:p-10">
-          <p className="text-[14px] text-fog">{project.category}</p>
-
-          <div>
-            <h3 className="font-display text-[clamp(2rem,4.2vw,3.75rem)] font-semibold leading-[1] tracking-[-0.035em] text-ink">
-              {project.title}
-            </h3>
-            <p className="mt-4 line-clamp-3 max-w-[46ch] text-[15px] text-mist md:line-clamp-none">{project.desc}</p>
-            <p className="mt-4 hidden max-w-[46ch] text-[14px] text-fog md:block">{project.tags.join(', ')}</p>
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 text-[15px] text-ink">
-            <span className="link-line">{project.cta}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </span>
+/* The project picture at 16:10: websites whole inside a browser frame, other work as-is. */
+function Shot({ project, sizes }: { project: Project; sizes: string }) {
+  if (project.imageFit === 'browser') {
+    return (
+      <div className="overflow-hidden rounded-xl border border-[var(--line-bright)] bg-[#11161f]">
+        <div className="flex h-7 items-center gap-1.5 border-b border-[var(--line)] px-3">
+          <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.2)]" />
+          <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.2)]" />
+          <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.2)]" />
+          <span className="ml-3 truncate text-[12px] text-fog">{hostname(project.href)}</span>
         </div>
-
-        {isBrowser ? (
-          /* Website: the whole screenshot in a browser-window frame, never cropped */
-          <div
-            className="relative order-1 flex items-center justify-center overflow-hidden px-5 pt-5 md:order-2 md:p-8 lg:p-10"
-            style={{ background: `radial-gradient(80% 70% at 50% 55%, rgba(${project.accent},0.16), transparent 70%), #0b1422` }}
-          >
-            <motion.div
-              className="w-full max-w-[760px] overflow-hidden rounded-xl border border-[var(--line-bright)] bg-[#11161f] shadow-[0_30px_70px_-25px_rgba(0,0,0,0.8)] transition-transform duration-700 ease-[var(--ease-out)] group-hover:-translate-y-1.5"
-              style={{ scale: imgScale }}
-            >
-              <div className="flex h-7 items-center gap-1.5 border-b border-[var(--line)] px-3 md:h-8">
-                <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.18)]" />
-                <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.18)]" />
-                <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.18)]" />
-                <span className="ml-3 truncate rounded-md bg-[rgba(236,239,242,0.06)] px-2.5 py-0.5 text-[11px] text-fog md:text-[12px]">
-                  {new URL(project.href).hostname.replace(/^www\./, '')}
-                </span>
-              </div>
-              <Image
-                src={project.image}
-                alt={`${project.title} website`}
-                width={1600}
-                height={1000}
-                sizes="(max-width: 768px) 100vw, 55vw"
-                className="block h-auto w-full"
-              />
-            </motion.div>
-          </div>
-        ) : (
-          <div className="relative order-1 overflow-hidden md:order-2" style={{ background: project.imageBg ?? '#0b1422' }}>
-            <motion.div className="absolute inset-0" style={{ scale: imgScale }}>
-              <div className="absolute inset-0 transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]">
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 60vw"
-                  className={isContain ? 'object-contain p-[12%] md:p-[16%]' : 'object-cover'}
-                />
-              </div>
-            </motion.div>
-          </div>
-        )}
-
-        <motion.div className="pointer-events-none absolute inset-0 z-20 bg-void" style={{ opacity: dim }} />
-      </motion.a>
+        <Image src={project.image} alt={`${project.title} website`} width={1600} height={1000} sizes={sizes} className="block h-auto w-full" />
+      </div>
+    )
+  }
+  return (
+    <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-[var(--line-bright)]" style={{ background: project.imageBg ?? '#0b1422' }}>
+      <Image
+        src={project.image}
+        alt={project.title}
+        fill
+        sizes={sizes}
+        className={project.imageFit === 'contain' ? 'object-contain p-[14%]' : 'object-cover'}
+      />
     </div>
   )
 }
 
 export default function Projects() {
-  const stack = useRef<HTMLDivElement>(null)
-  const progress = useScrollProgress({ target: stack, offset: ['start start', 'end end'] })
+  const [active, setActive] = useState<number | null>(null)
+
+  // Scrolling moves rows out from under a still mouse without any pointer event, so close the preview;
+  // it reopens on the next mouse move over a row.
+  useEffect(() => {
+    const close = () => setActive(null)
+    window.addEventListener('scroll', close, { passive: true })
+    return () => window.removeEventListener('scroll', close)
+  }, [])
+
+  // Cursor-following preview (desktop only)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const sx = useSpring(x, { stiffness: 220, damping: 26, mass: 0.6 })
+  const sy = useSpring(y, { stiffness: 220, damping: 26, mass: 0.6 })
 
   return (
-    <section id="work" className="pt-12 md:pt-20">
+    <section id="work" className="py-24 md:py-36">
       <div className="container-wide">
-        <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-16">
-          <SectionTitle lines={['Things I have', 'designed and built']} className="lg:col-span-7" />
-          <FadeUp delay={0.1} className="lg:col-span-5">
-            <p className="max-w-[40ch] text-mist lg:ml-auto">
-              Apps, online shops, websites and brands, for clients and for myself. Scroll through the stack.
-            </p>
-          </FadeUp>
-        </div>
+        <SectionTitle lines={['Selected work']} />
 
-        <div ref={stack} className="relative">
-          {PROJECTS.map((p, i) => (
-            <Card key={p.slug} project={p} index={i} total={PROJECTS.length} progress={progress} />
-          ))}
-        </div>
+        <ul
+          className="mt-14 md:mt-20"
+          onPointerMove={(e) => { x.set(e.clientX); y.set(e.clientY) }}
+          onPointerLeave={() => setActive(null)}
+        >
+          {PROJECTS.map((p, i) => {
+            const dimmed = active !== null && active !== i
+            return (
+              <li key={p.slug} className={`border-t border-[var(--line)] ${i === PROJECTS.length - 1 ? 'border-b' : ''}`}>
+                <FadeUp delay={Math.min(i, 4) * 0.04} y={16}>
+                  <a
+                    href={p.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onPointerMove={(e) => { if (e.pointerType === 'mouse' && active !== i) setActive(i) }}
+                    onFocus={() => setActive(i)}
+                    onBlur={() => setActive(null)}
+                    className="group grid grid-cols-12 items-baseline gap-x-4 gap-y-3 py-8 outline-none transition-opacity duration-500 md:py-10"
+                    style={{ opacity: dimmed ? 0.3 : 1 }}
+                  >
+                    <span className="col-span-2 text-[15px] tabular-nums text-fog md:col-span-1">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className="col-span-10 font-display text-[clamp(1.9rem,4.2vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink transition-transform duration-700 ease-[var(--ease-out)] group-hover:translate-x-2 group-focus-visible:translate-x-2 md:col-span-5">
+                      {p.title}
+                    </h3>
+                    <p className="col-span-12 text-[16px] leading-relaxed text-mist md:col-span-4">
+                      {p.summary}
+                    </p>
+                    <span className="col-span-12 flex items-center justify-between gap-3 text-[15px] text-mist md:col-span-2 md:justify-end">
+                      {p.kind}
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-ink transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </span>
+
+                    {/* Phones and tablets: the picture sits in the row */}
+                    <div className="col-span-12 mt-3 lg:hidden">
+                      <Shot project={p} sizes="(max-width: 1024px) 100vw, 1px" />
+                    </div>
+                  </a>
+                </FadeUp>
+              </li>
+            )
+          })}
+        </ul>
       </div>
+
+      {/* Desktop: preview of the hovered project follows the cursor */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none fixed left-0 top-0 z-30 hidden w-[440px] lg:block"
+        style={{ x: sx, y: sy, translateX: '-50%', translateY: '-115%' }}
+      >
+        <AnimatePresence mode="popLayout">
+          {active !== null && (
+            <motion.div
+              key={PROJECTS[active].slug}
+              initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.35, ease: EASE_OUT }}
+              className="shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]"
+            >
+              <Shot project={PROJECTS[active]} sizes="440px" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </section>
   )
 }

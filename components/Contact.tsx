@@ -9,7 +9,7 @@ type FormState = 'idle' | 'loading' | 'success' | 'error'
 const TOPICS = ['Website', 'E-shop', 'Mobile app', 'Booking system', 'Brand & design', 'Something else']
 
 const fieldCls =
-  'mt-2 w-full rounded-xl border border-[var(--line)] bg-[rgba(236,239,242,0.03)] px-4 py-3.5 text-[16px] text-ink outline-none transition-[border-color,box-shadow,background-color] duration-300 [&:not(:focus)]:hover:border-[var(--line-bright)] focus:border-[rgba(127,216,236,0.6)] focus:bg-[rgba(127,216,236,0.04)] focus:shadow-[0_0_0_4px_rgba(127,216,236,0.08)]'
+  'mt-2 w-full rounded-xl border border-[var(--line)] bg-[rgba(236,239,242,0.03)] px-4 py-3.5 text-[16px] text-ink outline-none transition-[border-color,box-shadow,background-color] duration-300 [&:not(:focus)]:hover:border-[var(--line-bright)] focus:border-signal focus:bg-[rgba(242,194,48,0.04)]'
 
 function Label({ htmlFor, children }: { htmlFor?: string; children: React.ReactNode }) {
   return (
@@ -54,7 +54,7 @@ export default function Contact() {
     <section id="contact" className="py-24 md:py-36">
       <div className="container-wide grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <SectionTitle lines={['Have a project', 'in mind?']} />
+          <SectionTitle lines={['Write to me']} />
           <FadeUp delay={0.1}>
             <p className="mt-8 max-w-[34ch] text-mist">
               Tell me a little about it and I&apos;ll get back to you, usually within a day.
@@ -75,7 +75,6 @@ export default function Contact() {
 
         <FadeUp delay={0.15} className="lg:col-span-7">
           <div className="relative overflow-hidden rounded-3xl border border-[var(--line)] bg-abyss p-6 sm:p-8 md:p-10">
-            <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-sonar to-transparent opacity-50" />
 
             <AnimatePresence mode="wait">
               {state === 'success' ? (
@@ -87,7 +86,7 @@ export default function Contact() {
                   transition={{ duration: 0.5, ease: EASE_OUT }}
                   className="flex min-h-[420px] flex-col items-start justify-center"
                 >
-                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full border border-sonar text-sonar shadow-[0_0_24px_rgba(127,216,236,0.3)]">
+                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full border border-signal text-signal">
                     <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12l5 5L20 7" /></svg>
                   </div>
                   <p className="font-display text-3xl font-semibold tracking-[-0.02em] text-ink">Message sent.</p>
@@ -117,7 +116,7 @@ export default function Contact() {
 
                   <fieldset>
                     <legend className="text-[14px] font-medium text-mist">
-                      What do you need? <span className="font-normal text-fog">(optional)</span>
+                      What do you need?
                     </legend>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {TOPICS.map((t) => {
@@ -130,7 +129,7 @@ export default function Contact() {
                             onClick={() => setTopic(on ? null : t)}
                             className={`rounded-full border px-4 py-2 text-[14.5px] transition-all duration-300 active:scale-[0.97] ${
                               on
-                                ? 'border-sonar bg-[rgba(127,216,236,0.12)] text-ink'
+                                ? 'border-signal bg-[rgba(242,194,48,0.12)] text-ink'
                                 : 'border-[var(--line)] text-mist hover:border-[var(--line-bright)] hover:text-ink'
                             }`}
                           >
@@ -161,12 +160,11 @@ export default function Contact() {
                     </p>
                   )}
 
-                  <div className="flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:items-center">
-                    <p className="text-[14px] text-fog">Your details are only used to reply to you.</p>
+                  <div className="flex justify-end">
                     <button
                       type="submit"
                       disabled={state === 'loading'}
-                      className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-7 py-3.5 text-[15.5px] font-medium text-void transition-[box-shadow,transform] duration-500 hover:shadow-[0_0_30px_rgba(127,216,236,0.45)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-7 py-3.5 text-[15.5px] font-medium text-void transition-[background-color,transform] duration-300 hover:bg-signal active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {state === 'loading' ? 'Sending…' : 'Send message'}
                       {state !== 'loading' && (

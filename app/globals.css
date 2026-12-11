@@ -7,11 +7,13 @@
   --color-void:    #03070d;
   --color-abyss:   #070d17;
   --color-deep:    #0b1422;
-  --color-sonar:   #7fd8ec;
+  --color-sonar:   #7fd8ec;   /* instrument cyan: 3D sea and the chart only */
+  --color-signal:  #f2c230;   /* signal-flag yellow: the one UI accent */
+  --color-flag:    #1f4fa8;   /* signal-flag blue (flag M) */
   --color-flare:   #ff8a4c;
   --color-ink:     #eceff2;
-  --color-mist:    #8c97a5;
-  --color-fog:     #56606d;
+  --color-mist:    #b3bbc5;
+  --color-fog:     #747e8a;
 }
 
 :root {
@@ -31,6 +33,9 @@ html {
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 body {
   background-color: var(--color-void);

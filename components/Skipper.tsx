@@ -72,7 +72,6 @@ function Chapter({ i, progress, chapter }: { i: number; progress: MotionValue<nu
   const pointerEvents = useTransform(opacity, (o) => (o > 0.5 ? 'auto' : 'none'))
   return (
     <motion.div style={{ opacity, y, pointerEvents }} className="absolute inset-0 flex flex-col justify-center">
-      <p className="mb-4 text-[14px] text-fog">{i + 1} / {CHAPTERS.length}</p>
       <h3 className="max-w-[16ch] font-display text-[clamp(1.9rem,3.8vw,3.4rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink">
         {chapter.title}
       </h3>

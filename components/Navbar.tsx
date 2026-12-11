@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { EASE_OUT } from './fx/primitives'
+import { FlagMark } from './fx/FlagMark'
 
 const NAV_LINKS = [
   { label: 'About',   href: '#about'   },
@@ -87,8 +88,9 @@ export default function Navbar() {
       >
         <div className="container-wide flex h-[72px] items-center justify-between">
           <a href="#hero" className="group flex items-center font-display text-[19px] font-semibold tracking-[-0.02em]" aria-label="Mathias.dev, back to top">
+            <FlagMark className="mr-2.5 h-[1.05em] w-[1.05em]" />
             <span className="text-ink">Mathias</span>
-            <span className="text-sonar">.dev</span>
+            <span className="text-fog">.dev</span>
           </a>
 
           <div className="hidden items-center gap-9 md:flex">
@@ -105,8 +107,8 @@ export default function Navbar() {
             </nav>
             <a
               href="#contact"
-              className={`rounded-full border px-5 py-2 text-[14.5px] transition-[border-color,box-shadow,color] duration-300 hover:shadow-[0_0_20px_rgba(127,216,236,0.25)] ${
-                active === 'contact' ? 'border-sonar text-ink' : 'border-[var(--line-bright)] text-ink hover:border-sonar'
+              className={`rounded-full border px-5 py-2 text-[14.5px] transition-colors duration-300 ${
+                active === 'contact' ? 'border-signal text-ink' : 'border-[var(--line-bright)] text-ink hover:border-signal'
               }`}
             >
               Contact

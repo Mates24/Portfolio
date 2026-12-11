@@ -114,7 +114,7 @@ export default function Skills() {
     <section id="skills" className="py-24 md:py-36">
       <div className="container-wide grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-6">
-          <SectionTitle lines={['The stack', 'I work with']} />
+          <SectionTitle lines={['Tools I work with']} />
           <div className="mt-12">
             {SKILL_DOMAINS.map((d, i) => (
               <FadeUp key={d.code} delay={i * 0.08} y={16} className="border-t border-[var(--line)] py-5">
@@ -132,7 +132,6 @@ export default function Skills() {
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 1.4, ease: EASE_OUT }}
         >
-          <div className="pointer-events-none absolute inset-[22%] rounded-full bg-[radial-gradient(closest-side,rgba(127,216,236,0.14),transparent)]" />
           <TagSphere />
         </motion.div>
       </div>

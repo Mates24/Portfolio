@@ -72,7 +72,7 @@ export default function Hero() {
           >
             <a
               href="#work"
-              className="rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-void transition-shadow duration-500 hover:shadow-[0_0_30px_rgba(127,216,236,0.45)]"
+              className="rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-void transition-colors duration-300 hover:bg-signal"
             >
               See my work
             </a>
