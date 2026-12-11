@@ -29,7 +29,7 @@ export const PROJECTS: Project[] = [
     kind:     'E-shop and brand',
     summary:  'Logo, website and a custom admin for a maker of solid-wood beds and sofas with showrooms in Liptovský Mikuláš and Košice.',
     href:     'https://posteleliptov.sk',
-    image:    '/projects/posteleliptov.jpg',
+    image:    '/projects/posteleliptov-2026.jpg',
     imageFit: 'browser',
   },
   {

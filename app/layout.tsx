@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque } from 'next/font/google'
+import { Archivo, Bricolage_Grotesque } from 'next/font/google'
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import './globals.css'
@@ -8,6 +8,14 @@ import SmoothScroll from '@/components/fx/SmoothScroll'
 const display = Bricolage_Grotesque({
   subsets: ['latin', 'latin-ext'],
   variable: '--nf-display',
+  display: 'swap',
+})
+
+// Wide, heavy grotesk for headlines (variable width axis, used expanded)
+const wide = Archivo({
+  subsets: ['latin', 'latin-ext'],
+  axes: ['wdth'],
+  variable: '--nf-wide',
   display: 'swap',
 })
 
@@ -108,7 +116,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${display.variable}`}>
+    <html lang="en" className={`${display.variable} ${wide.variable}`}>
       <body className="antialiased">
         <SmoothScroll />
         {children}

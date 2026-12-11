@@ -1,5 +1,7 @@
 'use client'
-import { FadeUp, SectionTitle } from './fx/primitives'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { EASE_OUT, SectionTitle } from './fx/primitives'
 
 const SERVICES = [
   {
@@ -16,44 +18,97 @@ const SERVICES = [
   },
 ]
 
-/* A measuring scale like the edge of a chart: minor ticks every 8 px, major every 64 px. */
-function Ruler() {
+// Needle bearing for each service, in degrees from north
+const BEARINGS = [-50, 0, 50]
+
+/* A compass-style dial: 72 ticks, cardinal marks, and a needle that swings to the active service. */
+function Dial({ active }: { active: number }) {
   return (
-    <div aria-hidden className="relative h-3 w-full">
-      <div className="absolute inset-x-0 top-0 h-px bg-[var(--line-bright)]" />
-      <div
-        className="absolute inset-x-0 top-0 h-1.5"
-        style={{ background: 'repeating-linear-gradient(to right, rgba(236,239,242,0.22) 0 1px, transparent 1px 8px)' }}
-      />
-      <div
-        className="absolute inset-x-0 top-0 h-3 text-[rgba(236,239,242,0.45)] transition-colors duration-500 group-hover:text-signal"
-        style={{ background: 'repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 64px)' }}
-      />
+    <div className="relative mx-auto aspect-square w-full max-w-[460px]">
+      <svg viewBox="-110 -110 220 220" className="absolute inset-0 h-full w-full" aria-hidden>
+        <circle r="104" fill="none" stroke="rgba(236,239,242,0.14)" />
+        {Array.from({ length: 72 }).map((_, i) => {
+          const major = i % 18 === 0
+          const mid = i % 6 === 0
+          return (
+            <line
+              key={i}
+              x1="0" y1={-104} x2="0" y2={major ? -90 : mid ? -95 : -99}
+              stroke={major ? 'rgba(236,239,242,0.8)' : 'rgba(236,239,242,0.32)'}
+              strokeWidth={major ? 1.4 : 0.8}
+              transform={`rotate(${i * 5})`}
+            />
+          )
+        })}
+        {['N', 'E', 'S', 'W'].map((c, i) => (
+          <text key={c} x="0" y={-79} textAnchor="middle" dominantBaseline="middle" fontSize="7" fill="rgba(236,239,242,0.55)" transform={`rotate(${i * 90}) `}>
+            {c}
+          </text>
+        ))}
+        <circle r="62" fill="none" stroke="rgba(236,239,242,0.08)" />
+        <motion.g animate={{ rotate: BEARINGS[active] }} transition={{ type: 'spring', stiffness: 70, damping: 11 }}>
+          <line x1="0" y1="18" x2="0" y2="-86" stroke="#f2c230" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M0 -92 L4 -82 L-4 -82 Z" fill="#f2c230" />
+        </motion.g>
+        <circle r="3" fill="#f2c230" />
+      </svg>
+      <div className="absolute inset-0 flex items-end justify-center pb-[24%]">
+        <p className="type-wide text-[clamp(2.2rem,5vw,3.8rem)] tabular-nums text-ink">
+          {String(active + 1).padStart(2, '0')}<span className="text-fog">/03</span>
+        </p>
+      </div>
     </div>
   )
 }
 
 export default function Services() {
+  const [active, setActive] = useState(0)
+
   return (
     <section className="py-24 md:py-36">
       <div className="container-wide">
         <SectionTitle lines={['What I make']} />
 
-        <div className="mt-14 md:mt-20">
-          {SERVICES.map((s, i) => (
-            <FadeUp key={s.title} delay={i * 0.06} y={20}>
-              <div className="group">
-                <Ruler />
-                <div className="grid grid-cols-1 gap-4 py-10 md:grid-cols-12 md:gap-8 md:py-14">
-                  <h3 className="font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:col-span-6">
-                    {s.title}
-                  </h3>
-                  <p className="max-w-[46ch] text-[17px] leading-relaxed text-mist md:col-span-5 md:col-start-8">{s.desc}</p>
-                </div>
-              </div>
-            </FadeUp>
-          ))}
-          <Ruler />
+        <div className="mt-14 grid grid-cols-1 items-center gap-14 md:mt-20 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <Dial active={active} />
+          </div>
+
+          <div className="lg:col-span-7">
+            <ul>
+              {SERVICES.map((s, i) => (
+                <li key={s.title} className="border-t border-[var(--line)] last:border-b">
+                  <button
+                    type="button"
+                    onClick={() => setActive(i)}
+                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') setActive(i) }}
+                    aria-expanded={active === i}
+                    className="flex w-full items-baseline gap-5 py-6 text-left md:py-8"
+                  >
+                    <span className={`type-meta transition-colors duration-500 ${active === i ? 'text-signal' : 'text-fog'}`}>
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className={`type-wide text-[clamp(1.4rem,2.8vw,2.5rem)] transition-colors duration-500 ${active === i ? 'text-ink' : 'text-fog'}`}>
+                      {s.title}
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {active === i && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.5, ease: EASE_OUT }}
+                        className="overflow-hidden"
+                      >
+                        <p className="max-w-[52ch] pb-8 pl-10 text-[17px] leading-relaxed text-mist md:pl-12">{s.desc}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

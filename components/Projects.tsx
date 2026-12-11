@@ -1,29 +1,29 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import Image from 'next/image'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion, useTransform } from 'framer-motion'
 import { PROJECTS, type Project } from '@/lib/data'
-import { ArrowUpRight, EASE_OUT, FadeUp, SectionTitle } from './fx/primitives'
+import { ArrowUpRight, EASE_OUT, useScrollProgress } from './fx/primitives'
 
 const hostname = (href: string) => new URL(href).hostname.replace(/^www\./, '')
 
 /* The project picture at 16:10: websites whole inside a browser frame, other work as-is. */
-function Shot({ project, sizes }: { project: Project; sizes: string }) {
+function Shot({ project, sizes, wide = false }: { project: Project; sizes: string; wide?: boolean }) {
   if (project.imageFit === 'browser') {
     return (
-      <div className="overflow-hidden rounded-xl border border-[var(--line-bright)] bg-[#11161f]">
-        <div className="flex h-7 items-center gap-1.5 border-b border-[var(--line)] px-3">
-          <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.2)]" />
-          <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.2)]" />
-          <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.2)]" />
-          <span className="ml-3 truncate text-[12px] text-fog">{hostname(project.href)}</span>
+      <div className="overflow-hidden rounded-lg border border-[rgba(236,239,242,0.14)] bg-[#1b1f27]">
+        <div className="flex h-6 items-center gap-1.5 border-b border-[rgba(236,239,242,0.08)] px-3">
+          <span className="h-1.5 w-1.5 rounded-full bg-[rgba(236,239,242,0.25)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[rgba(236,239,242,0.25)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[rgba(236,239,242,0.25)]" />
+          <span className="ml-2.5 truncate text-[11px] text-[#8b93a0]">{hostname(project.href)}</span>
         </div>
         <Image src={project.image} alt={`${project.title} website`} width={1600} height={1000} sizes={sizes} className="block h-auto w-full" />
       </div>
     )
   }
   return (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-[var(--line-bright)]" style={{ background: project.imageBg ?? '#0b1422' }}>
+    <div className={`relative overflow-hidden rounded-lg ${wide ? 'aspect-[16/10] md:aspect-[21/9]' : 'aspect-[16/10]'}`} style={{ background: project.imageBg ?? '#1b1f27' }}>
       <Image
         src={project.image}
         alt={project.title}
@@ -35,91 +35,84 @@ function Shot({ project, sizes }: { project: Project; sizes: string }) {
   )
 }
 
-export default function Projects() {
-  const [active, setActive] = useState(0)
-  const rows = useRef<(HTMLLIElement | null)[]>([])
+/* Four-point compass star used as a separator in the scrolling line. */
+function CompassStar() {
+  return (
+    <svg viewBox="-10 -10 20 20" className="h-[0.42em] w-[0.42em] shrink-0 text-signal" aria-hidden>
+      <path d="M0 -10 L2.2 -2.2 L10 0 L2.2 2.2 L0 10 L-2.2 2.2 L-10 0 L-2.2 -2.2 Z" fill="currentColor" />
+    </svg>
+  )
+}
 
-  // While scrolling, the row crossing the middle of the screen is the one previewed.
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index))
-        }
-      },
-      { rootMargin: '-48% 0px -48% 0px' },
-    )
-    rows.current.forEach((r) => r && obs.observe(r))
-    return () => obs.disconnect()
-  }, [])
+/* A project card: picture on top, a chart-scale ruler, then the caption. */
+function Ticket({ project, index, featured }: { project: Project; index: number; featured: boolean }) {
+  return (
+    <motion.a
+      href={project.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      initial={{ opacity: 0, y: 50, rotate: featured ? 0 : index % 2 ? 1.2 : -1.2 }}
+      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: 1, ease: EASE_OUT }}
+      className={`group relative block rounded-[22px] bg-graphite text-ink ${featured ? 'md:col-span-2' : ''}`}
+    >
+      <div className={featured ? 'p-4 md:p-8' : 'p-4 md:p-6'}>
+        <div className="transition-transform duration-700 ease-[var(--ease-out)] group-hover:-translate-y-1.5 group-hover:scale-[1.01]">
+          <Shot project={project} wide={featured} sizes={featured ? '(max-width: 768px) 100vw, 1200px' : '(max-width: 768px) 100vw, 600px'} />
+        </div>
+      </div>
+
+      {/* chart-scale ruler between picture and caption */}
+      <div aria-hidden className={`relative h-3 ${featured ? 'mx-4 md:mx-8' : 'mx-4 md:mx-6'}`}>
+        <div className="absolute inset-x-0 top-0 h-px bg-[rgba(236,239,242,0.2)]" />
+        <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: 'repeating-linear-gradient(to right, rgba(236,239,242,0.25) 0 1px, transparent 1px 8px)' }} />
+        <div className="absolute inset-x-0 top-0 h-3 text-[rgba(236,239,242,0.5)] transition-colors duration-500 group-hover:text-signal" style={{ background: 'repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 64px)' }} />
+      </div>
+
+      <div className={`flex items-start justify-between gap-6 ${featured ? 'p-6 md:p-8' : 'p-6'}`}>
+        <div className="min-w-0">
+          <p className="type-meta flex gap-4 text-[#8b93a0]">
+            <span className="text-signal">{String(index + 1).padStart(2, '0')}</span>
+            <span>{project.kind}</span>
+          </p>
+          <h3 className={`type-wide mt-3 ${featured ? 'text-[clamp(1.8rem,4vw,3.6rem)]' : 'text-[clamp(1.5rem,2.6vw,2.2rem)]'}`}>
+            {project.title}
+          </h3>
+          <p className="mt-3 max-w-[52ch] text-[15.5px] leading-relaxed text-[#b4bcc6]">{project.summary}</p>
+        </div>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-signal text-void transition-transform duration-500 ease-[var(--ease-out)] group-hover:rotate-45">
+          <ArrowUpRight className="h-4 w-4" />
+        </span>
+      </div>
+    </motion.a>
+  )
+}
+
+export default function Projects() {
+  const ref = useRef<HTMLDivElement>(null)
+  const progress = useScrollProgress({ target: ref, offset: ['start end', 'end start'] })
+  const x = useTransform(progress, [0, 1], ['0%', '-35%'])
 
   return (
-    <section id="work" className="py-24 md:py-36">
-      <div className="container-wide">
-        <SectionTitle lines={['Selected work']} />
+    <section id="work" className="overflow-hidden bg-paper pb-24 pt-16 text-graphite md:pb-36 md:pt-24">
+      {/* Giant line that slides sideways as you scroll */}
+      <div ref={ref} aria-hidden className="whitespace-nowrap">
+        <motion.div style={{ x }} className="type-wide flex items-center gap-[0.35em] text-[clamp(4rem,14vw,14rem)] leading-none">
+          {[0, 1, 2].map((k) => (
+            <span key={k} className="flex items-center gap-[0.35em]">
+              <span>Selected work</span>
+              <CompassStar />
+            </span>
+          ))}
+        </motion.div>
+      </div>
+      <h2 className="sr-only">Selected work</h2>
 
-        <div className="mt-14 grid grid-cols-1 gap-12 md:mt-20 lg:grid-cols-12 lg:gap-14">
-          <ul className="lg:col-span-7">
-            {PROJECTS.map((p, i) => (
-              <li
-                key={p.slug}
-                ref={(el) => { rows.current[i] = el }}
-                data-index={i}
-                className={`border-t border-[var(--line)] ${i === PROJECTS.length - 1 ? 'border-b' : ''}`}
-              >
-                <FadeUp delay={Math.min(i, 4) * 0.04} y={16}>
-                  <a
-                    href={p.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') setActive(i) }}
-                    onFocus={() => setActive(i)}
-                    className="group flex gap-4 py-8 outline-none md:gap-6 md:py-10"
-                  >
-                    <span className={`w-8 shrink-0 pt-2 text-[15px] tabular-nums transition-colors duration-500 md:w-10 ${active === i ? 'text-signal' : 'text-fog'}`}>
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-4">
-                        <h3 className={`font-display text-[clamp(1.9rem,3.6vw,3.2rem)] font-semibold leading-[1.02] tracking-[-0.035em] transition-[color,transform] duration-500 ease-[var(--ease-out)] lg:group-hover:translate-x-1.5 ${active === i ? 'text-ink' : 'text-ink lg:text-fog'}`}>
-                          {p.title}
-                        </h3>
-                        <ArrowUpRight className="mt-2 h-5 w-5 shrink-0 text-mist transition-[transform,color] duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-                      </div>
-                      <p className="mt-3 max-w-[48ch] text-[16px] leading-relaxed text-mist">{p.summary}</p>
-                      <p className="mt-2 text-[15px] text-fog">{p.kind}</p>
-
-                      {/* Phones and tablets: the picture sits in the row */}
-                      <div className="mt-6 lg:hidden">
-                        <Shot project={p} sizes="(max-width: 1024px) 100vw, 1px" />
-                      </div>
-                    </div>
-                  </a>
-                </FadeUp>
-              </li>
-            ))}
-          </ul>
-
-          {/* Desktop: a pinned preview that shows the active project */}
-          <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-[22vh]">
-              <div className="relative aspect-[16/11]">
-                <AnimatePresence initial={false}>
-                  <motion.div
-                    key={PROJECTS[active].slug}
-                    className="absolute inset-x-0 top-0"
-                    initial={{ opacity: 0, y: 24, clipPath: 'inset(12% 0% 0% 0% round 12px)' }}
-                    animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 12px)' }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.55, ease: EASE_OUT }}
-                  >
-                    <Shot project={PROJECTS[active]} sizes="(max-width: 1280px) 40vw, 520px" />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="container-wide mt-12 grid grid-cols-1 gap-6 md:mt-20 md:grid-cols-2 md:gap-8">
+        {PROJECTS.map((p, i) => (
+          <Ticket key={p.slug} project={p} index={i} featured={i === 0} />
+        ))}
       </div>
     </section>
   )

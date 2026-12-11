@@ -6,7 +6,23 @@ import { EASE_OUT, useScrollProgress } from './fx/primitives'
 
 const OceanScene = dynamic(() => import('./three/OceanScene'), { ssr: false })
 
-const LINES = ['I design and build', 'websites, apps', 'and brands.']
+function LocalTime() {
+  const [time, setTime] = useState('')
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bratislava' })
+    const tick = () => setTime(fmt.format(new Date()))
+    tick()
+    const id = setInterval(tick, 20_000)
+    return () => clearInterval(id)
+  }, [])
+  return <span suppressHydrationWarning>{time}</span>
+}
+
+const rise = (delay: number) => ({
+  initial: { y: '105%' },
+  animate: { y: '0%' },
+  transition: { delay, duration: 1.1, ease: EASE_OUT },
+})
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null)
@@ -37,51 +53,56 @@ export default function Hero() {
       </motion.div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-void via-[rgba(3,7,13,0.6)] to-transparent" />
 
-      <motion.div style={{ y, opacity }} className="relative z-10 flex h-full items-end pb-12 md:pb-16">
+      <motion.div style={{ y, opacity }} className="relative z-10 flex h-full flex-col justify-end pb-8 md:pb-10">
         <div className="container-wide">
-          <h1 className="font-display text-[clamp(2.6rem,7vw,6.5rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-ink">
-            {LINES.map((line, i) => (
-              <span key={line} className="block overflow-hidden pb-[0.05em]">
-                <motion.span
-                  className="block"
-                  initial={{ y: '105%' }}
-                  animate={{ y: '0%' }}
-                  transition={{ delay: 0.3 + i * 0.1, duration: 1.1, ease: EASE_OUT }}
-                >
-                  {line}
-                </motion.span>
-              </span>
-            ))}
-          </h1>
-
           <motion.p
-            className="mt-7 max-w-[42ch] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-mist"
+            className="mb-5 max-w-[40ch] text-[clamp(1rem,1.3vw,1.2rem)] leading-relaxed text-mist md:mb-7"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 1, ease: EASE_OUT }}
+            transition={{ delay: 0.9, duration: 1, ease: EASE_OUT }}
           >
-            I&apos;m Mathias, an engineer and designer from Liptovský Mikuláš,
-            and a licensed skipper on the side.
+            Designer and developer of websites, booking systems and mobile apps. Skipper on the side.
           </motion.p>
 
-          <motion.div
-            className="mt-9 flex flex-wrap items-center gap-3"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.95, duration: 1, ease: EASE_OUT }}
-          >
-            <a
+          <div className="flex items-end justify-between gap-6">
+            <h1 className="type-wide text-[clamp(2.6rem,10vw,10.5rem)] text-ink">
+              <span className="block overflow-hidden pb-[0.04em]">
+                <motion.span className="block" {...rise(0.3)}>Mathias</motion.span>
+              </span>
+              <span className="block overflow-hidden pb-[0.04em]">
+                <motion.span className="block" {...rise(0.42)}>Matejčík</motion.span>
+              </span>
+            </h1>
+
+            {/* Compass-bezel button: the tick ring turns on hover, the needle points down to the work */}
+            <motion.a
               href="#work"
-              className="rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-void transition-colors duration-300 hover:bg-signal"
+              aria-label="See my work"
+              className="group relative mb-[1vw] hidden h-24 w-24 shrink-0 items-center justify-center rounded-full border border-[var(--line-bright)] text-ink transition-colors duration-500 hover:border-signal hover:text-signal md:flex lg:h-28 lg:w-28"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.9, duration: 0.9, ease: EASE_OUT }}
             >
-              See my work
-            </a>
-            <a
-              href="#contact"
-              className="rounded-full border border-[var(--line-bright)] px-6 py-3 text-[15px] text-ink transition-colors duration-300 hover:border-ink"
-            >
-              Get in touch
-            </a>
+              <svg viewBox="-50 -50 100 100" className="absolute inset-1.5 transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:rotate-90" aria-hidden>
+                {Array.from({ length: 36 }).map((_, i) => (
+                  <line key={i} x1="0" y1="-44" x2="0" y2={i % 9 === 0 ? -36 : -40} stroke="currentColor" strokeOpacity={i % 9 === 0 ? 0.9 : 0.35} strokeWidth="1.2" transform={`rotate(${i * 10})`} />
+                ))}
+              </svg>
+              <svg viewBox="0 0 24 24" className="h-7 w-7 transition-transform duration-500 group-hover:translate-y-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 4v15M6 13l6 6 6-6" />
+              </svg>
+            </motion.a>
+          </div>
+
+          <motion.div
+            className="type-meta mt-8 flex flex-col gap-2 border-t border-[var(--line)] pt-4 text-mist sm:flex-row sm:justify-between md:mt-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.1, duration: 1 }}
+          >
+            <span>Liptovský Mikuláš, SK</span>
+            <span>Local time <LocalTime /></span>
+            <a href="#contact" className="link-line w-fit text-ink">Start a project</a>
           </motion.div>
         </div>
       </motion.div>

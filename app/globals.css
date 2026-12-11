@@ -3,6 +3,10 @@
 @theme inline {
   --font-display: var(--nf-display), ui-sans-serif, sans-serif;
   --font-body:    var(--nf-display), ui-sans-serif, sans-serif;
+  --font-wide:    var(--nf-wide), ui-sans-serif, sans-serif;
+
+  --color-paper:   #ebe9e3;   /* light sections */
+  --color-graphite:#0f1217;   /* text on paper */
 
   --color-void:    #03070d;
   --color-abyss:   #070d17;
@@ -63,3 +67,21 @@ body {
 }
 .link-line:hover, .group:hover .link-line { background-size: 100% 1px; }
 
+
+/* Expanded uppercase display type */
+.type-wide {
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-variation-settings: 'wdth' 125;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+}
+
+/* Small uppercase metadata (corners, captions) */
+.type-meta {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

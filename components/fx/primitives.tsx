@@ -26,7 +26,7 @@ export function useScrollProgress(options: Parameters<typeof useScroll>[0]) {
 export function SectionTitle({ lines, className = '' }: { lines: ReactNode[]; className?: string }) {
   return (
     <RevealLines
-      className={`font-display text-[clamp(2.4rem,5.2vw,4.75rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-ink ${className}`}
+      className={`type-wide text-[clamp(2.1rem,5.4vw,5.2rem)] ${className}`}
       lines={lines}
     />
   )
