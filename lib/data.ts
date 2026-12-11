@@ -69,14 +69,6 @@ export const PROJECTS: Project[] = [
     imageFit: 'browser',
   },
   {
-    slug:     'sunclove',
-    title:    'Sunclove',
-    kind:     'Label design',
-    summary:  'Labels and identity for a self-tanning cosmetics brand, in two product variants.',
-    href:     'https://www.sunclove.com',
-    image:    '/projects/sunclove.jpg',
-  },
-  {
     slug:     'sadrokartony-dunaj',
     title:    'Sadrokartóny Dunaj',
     kind:     'Website',
@@ -84,6 +76,14 @@ export const PROJECTS: Project[] = [
     href:     'https://sadrokartonydunaj.sk',
     image:    '/projects/sadrokartonydunaj.jpg',
     imageFit: 'browser',
+  },
+  {
+    slug:     'sunclove',
+    title:    'Sunclove',
+    kind:     'Label design',
+    summary:  'Labels and identity for a self-tanning cosmetics brand, in two product variants.',
+    href:     'https://www.sunclove.com',
+    image:    '/projects/sunclove.jpg',
   },
 ]
 

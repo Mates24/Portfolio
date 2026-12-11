@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { EMAIL } from '@/lib/data'
 import { EASE_OUT } from './fx/primitives'
 
 const NAV_LINKS = [
@@ -78,38 +79,42 @@ export default function Navbar() {
     return () => { document.body.style.overflow = '' }
   }, [mobileOpen])
 
+  const pill = 'rounded-full border border-[var(--line)] bg-[rgba(3,7,13,0.72)] backdrop-blur-md'
+
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-          scrolled && !mobileOpen ? 'border-b border-[var(--line)] bg-[rgba(3,7,13,0.85)] backdrop-blur-md' : 'border-b border-transparent'
-        }`}
-      >
-        <div className="container-wide flex h-[72px] items-center justify-between">
-          <a href="#hero" className="group flex items-center font-display text-[19px] font-semibold tracking-[-0.02em]" aria-label="Mathias.dev, back to top">
-            <span className="text-ink">Mathias</span>
-            <span className="text-fog">.dev</span>
+      <header className="fixed inset-x-0 top-0 z-50">
+        <div className={`container-wide flex items-center justify-between transition-[height] duration-500 ${scrolled ? 'h-[68px]' : 'h-[84px]'}`}>
+          <a
+            href="#hero"
+            aria-label="Mathias.dev, back to top"
+            className={`type-wide flex h-11 items-center px-5 text-[15px] leading-none transition-colors duration-300 ${mobileOpen ? 'border border-transparent text-void' : `${pill} text-ink`}`}
+          >
+            Mathias<span className={mobileOpen ? 'text-void' : 'text-signal'}>.</span>dev
           </a>
 
-          <div className="hidden items-center gap-9 md:flex">
-            <nav className="flex items-center gap-8 text-[14.5px]">
-              {NAV_LINKS.filter((l) => l.href !== '#contact').map(({ label, href }) => (
-                <a
-                  key={href}
-                  href={href}
-                  className={`link-line transition-colors ${active === href.slice(1) ? 'text-ink' : 'text-mist hover:text-ink'}`}
-                >
-                  {label}
-                </a>
-              ))}
+          <div className="hidden items-center gap-2 md:flex">
+            <nav className={`flex h-11 items-center p-1 ${pill}`}>
+              {NAV_LINKS.filter((l) => l.href !== '#contact').map(({ label, href }) => {
+                const on = active === href.slice(1)
+                return (
+                  <a key={href} href={href} className={`relative flex h-full items-center rounded-full px-4 text-[14px] transition-colors duration-300 ${on ? 'text-void' : 'text-mist hover:text-ink'}`}>
+                    {on && (
+                      <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
+                    )}
+                    <span className="relative">{label}</span>
+                  </a>
+                )
+              })}
             </nav>
             <a
               href="#contact"
-              className={`rounded-full border px-5 py-2 text-[14.5px] transition-colors duration-300 ${
-                active === 'contact' ? 'border-signal text-ink' : 'border-[var(--line-bright)] text-ink hover:border-signal'
-              }`}
+              className={`group flex h-11 items-center gap-2 rounded-full pl-5 pr-4 text-[14px] font-semibold transition-colors duration-300 ${active === 'contact' ? 'bg-void text-signal' : 'bg-signal text-void hover:bg-ink'}`}
             >
               Contact
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
             </a>
           </div>
 
@@ -117,7 +122,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="-mr-2 flex h-11 w-11 items-center justify-center text-ink md:hidden"
+            className={`flex h-11 w-11 items-center justify-center md:hidden ${mobileOpen ? 'rounded-full bg-void text-ink' : `${pill} text-ink`}`}
           >
             <WaveMenu open={mobileOpen} />
           </button>
@@ -127,11 +132,11 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 flex flex-col justify-end bg-void px-5 pb-12 md:hidden"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.6, ease: EASE_OUT }}
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-signal px-5 pb-10 pt-28 text-void md:hidden"
           >
             <nav className="flex flex-col">
               {NAV_LINKS.map(({ label, href }, i) => (
@@ -139,15 +144,16 @@ export default function Navbar() {
                   key={href}
                   href={href}
                   onClick={() => setMobileOpen(false)}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 + i * 0.05, duration: 0.6, ease: EASE_OUT }}
-                  className="border-t border-[var(--line)] py-4 font-display text-4xl font-semibold tracking-tight text-ink"
+                  transition={{ delay: 0.15 + i * 0.05, duration: 0.6, ease: EASE_OUT }}
+                  className="type-wide border-b-2 border-void py-3 text-[clamp(2.2rem,11vw,3.4rem)]"
                 >
                   {label}
                 </motion.a>
               ))}
             </nav>
+            <a href={`mailto:${EMAIL}`} className="text-[16px] font-semibold underline underline-offset-4">{EMAIL}</a>
           </motion.div>
         )}
       </AnimatePresence>
