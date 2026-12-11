@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: '%s | Mathias Matejčík',
   },
   description:
-    'Software engineer and designer building websites, mobile apps for iOS and Android, and brands, from first sketch to launch. Licensed skipper and maker of LogBook. Based in Liptovský Mikuláš, Slovakia.',
+    'Websites, booking systems and mobile apps for iOS and Android, designed and coded by me. Skipper and maker of LogBook, based in Liptovský Mikuláš.',
   keywords: [
     'software engineer',
     'UI designer',
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     siteName: 'Mathias Matejčík',
     title: 'Mathias Matejčík — Engineer, Designer & Skipper',
     description:
-      'Software engineer and designer building websites, mobile apps for iOS and Android, and brands, from first sketch to launch. Licensed skipper and maker of LogBook. Based in Liptovský Mikuláš, Slovakia.',
+      'Websites, booking systems and mobile apps for iOS and Android, designed and coded by me. Skipper and maker of LogBook, based in Liptovský Mikuláš.',
     images: [
       {
         url: '/og-image-2026.png',
