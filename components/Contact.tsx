@@ -1,21 +1,24 @@
 'use client'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { EMAIL, SOCIALS } from '@/lib/data'
+import { EMAIL } from '@/lib/data'
 import { ArrowUpRight, EASE_OUT, FadeUp, SectionTitle } from './fx/primitives'
 
 type FormState = 'idle' | 'loading' | 'success' | 'error'
 
-const TOPICS = ['Website', 'E-shop', 'Mobile app', 'Booking system', 'Brand & design', 'Something else']
+const TOPICS = ['Website', 'E-shop', 'Mobile app', 'Booking system', 'Brand and design', 'Something else']
 
-const fieldCls =
-  'mt-2 w-full rounded-xl border border-[var(--line)] bg-[rgba(236,239,242,0.03)] px-4 py-3.5 text-[16px] text-ink outline-none transition-[border-color,box-shadow,background-color] duration-300 [&:not(:focus)]:hover:border-[var(--line-bright)] focus:border-signal focus:bg-[rgba(242,194,48,0.04)]'
+const inputCls = 'mt-3 w-full bg-transparent text-[19px] text-ink outline-none md:text-[21px]'
 
-function Label({ htmlFor, children }: { htmlFor?: string; children: React.ReactNode }) {
+/* One ruled cell of the form grid: label on top, field below. The cell you are in lights up. */
+function Cell({ label, htmlFor, className = '', children }: { label: string; htmlFor?: string; className?: string; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="text-[14px] font-medium text-mist">
+    <div className={`group bg-void p-5 transition-colors duration-300 focus-within:bg-[#0a1019] md:p-7 ${className}`}>
+      <label htmlFor={htmlFor} className="block text-[14px] text-mist transition-colors duration-300 group-focus-within:text-signal">
+        {label}
+      </label>
       {children}
-    </label>
+    </div>
   )
 }
 
@@ -52,73 +55,64 @@ export default function Contact() {
 
   return (
     <section id="contact" className="py-24 md:py-36">
-      <div className="container-wide grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-5">
+      <div className="container-wide">
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <SectionTitle lines={['Write to me']} />
-          <FadeUp delay={0.1}>
-            <p className="mt-8 max-w-[34ch] text-mist">
-              Tell me a little about it and I&apos;ll get back to you, usually within a day.
-            </p>
-            <a href={`mailto:${EMAIL}`} className="group mt-6 inline-flex items-center gap-2 text-[clamp(1.05rem,1.6vw,1.3rem)] text-ink">
+          <FadeUp delay={0.1} className="md:text-right">
+            <a href={`mailto:${EMAIL}`} className="group inline-flex items-center gap-2 text-[clamp(1.05rem,1.6vw,1.3rem)] text-ink">
               <span className="link-line">{EMAIL}</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-mist">
-              {SOCIALS.map((s) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="link-line transition-colors hover:text-ink">
-                  {s.label}
-                </a>
-              ))}
-            </div>
+            <p className="mt-2 text-[15px] text-mist">I usually reply within a day.</p>
           </FadeUp>
         </div>
 
-        <FadeUp delay={0.15} className="lg:col-span-7">
-          <div className="relative overflow-hidden rounded-3xl border border-[var(--line)] bg-abyss p-6 sm:p-8 md:p-10">
+        <FadeUp delay={0.15} className="mt-12 md:mt-16">
+          <AnimatePresence mode="wait">
+            {state === 'success' ? (
+              <motion.div
+                key="ok"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: EASE_OUT }}
+                className="rounded-2xl border border-[var(--line-bright)] p-8 md:p-14"
+              >
+                <p className="font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-ink">
+                  Thanks, your message is on its way.
+                </p>
+                <p className="mt-4 text-mist">I&apos;ll reply to the address you gave me.</p>
+                <button onClick={() => setState('idle')} className="link-line mt-8 text-[15px] text-mist hover:text-ink">
+                  Write another message
+                </button>
+              </motion.div>
+            ) : (
+              <motion.form
+                key="form"
+                onSubmit={handleSubmit}
+                exit={{ opacity: 0 }}
+                className="relative overflow-hidden rounded-2xl border border-[var(--line-bright)]"
+              >
+                <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label>
+                    Website
+                    <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                  </label>
+                </div>
 
-            <AnimatePresence mode="wait">
-              {state === 'success' ? (
-                <motion.div
-                  key="ok"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5, ease: EASE_OUT }}
-                  className="flex min-h-[420px] flex-col items-start justify-center"
-                >
-                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full border border-signal text-signal">
-                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12l5 5L20 7" /></svg>
-                  </div>
-                  <p className="font-display text-3xl font-semibold tracking-[-0.02em] text-ink">Message sent.</p>
-                  <p className="mt-2 text-mist">Thanks for reaching out. I&apos;ll reply soon.</p>
-                  <button onClick={() => setState('idle')} className="link-line mt-8 text-[15px] text-mist hover:text-ink">
-                    Send another message
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.form key="form" onSubmit={handleSubmit} exit={{ opacity: 0 }} className="flex flex-col gap-6">
-                  <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-                    <label>
-                      Website
-                      <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-                    </label>
-                  </div>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <div>
-                      <Label htmlFor="c-name">Name</Label>
-                      <input id="c-name" name="name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={fieldCls} />
-                    </div>
-                    <div>
-                      <Label htmlFor="c-email">Email</Label>
-                      <input id="c-email" name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldCls} />
-                    </div>
-                  </div>
+                {/* 1px gaps over a lighter background draw the rules between the cells */}
+                <div className="grid grid-cols-1 gap-px bg-[var(--line-bright)] md:grid-cols-2">
+                  <Cell label="Name" htmlFor="c-name">
+                    <input id="c-name" name="name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
+                  </Cell>
+                  <Cell label="Email" htmlFor="c-email">
+                    <input id="c-email" name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
+                  </Cell>
 
-                  <fieldset>
-                    <legend className="text-[14px] font-medium text-mist">
-                      What do you need?
-                    </legend>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                  <fieldset className="bg-void p-5 md:col-span-2 md:p-7">
+                    <legend className="sr-only">What do you need?</legend>
+                    <p aria-hidden className="text-[14px] text-mist">What do you need?</p>
+                    <div className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
                       {TOPICS.map((t) => {
                         const on = topic === t
                         return (
@@ -127,12 +121,15 @@ export default function Contact() {
                             type="button"
                             aria-pressed={on}
                             onClick={() => setTopic(on ? null : t)}
-                            className={`rounded-full border px-4 py-2 text-[14.5px] transition-all duration-300 active:scale-[0.97] ${
-                              on
-                                ? 'border-signal bg-[rgba(242,194,48,0.12)] text-ink'
-                                : 'border-[var(--line)] text-mist hover:border-[var(--line-bright)] hover:text-ink'
-                            }`}
+                            className={`flex items-center gap-2.5 text-[16px] transition-colors duration-300 ${on ? 'text-ink' : 'text-mist hover:text-ink'}`}
                           >
+                            <span className={`flex h-3.5 w-3.5 items-center justify-center border transition-colors duration-300 ${on ? 'border-signal bg-signal' : 'border-[rgba(236,239,242,0.4)]'}`}>
+                              {on && (
+                                <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-void" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                                  <path d="M2.5 6.2 5 8.5 9.5 3.5" />
+                                </svg>
+                              )}
+                            </span>
                             {t}
                           </button>
                         )
@@ -140,45 +137,41 @@ export default function Contact() {
                     </div>
                   </fieldset>
 
-                  <div>
-                    <Label htmlFor="c-message">Message</Label>
+                  <Cell label="Message" htmlFor="c-message" className="md:col-span-2">
                     <textarea
                       id="c-message"
                       name="message"
                       required
-                      rows={6}
+                      rows={5}
                       maxLength={2000}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      className={`${fieldCls} resize-none leading-relaxed`}
+                      className={`${inputCls} resize-none leading-relaxed`}
                     />
-                  </div>
+                  </Cell>
 
                   {state === 'error' && (
-                    <p role="alert" className="rounded-xl border border-[rgba(229,72,77,0.35)] bg-[rgba(229,72,77,0.08)] px-4 py-3 text-[15px] text-red-300">
+                    <p role="alert" className="bg-void px-5 py-4 text-[15px] text-red-300 md:col-span-2 md:px-7">
                       Something went wrong. Please try again or email me at {EMAIL}.
                     </p>
                   )}
 
-                  <div className="flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={state === 'loading'}
-                      className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-7 py-3.5 text-[15.5px] font-medium text-void transition-[background-color,transform] duration-300 hover:bg-signal active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {state === 'loading' ? 'Sending…' : 'Send message'}
-                      {state !== 'loading' && (
-                        <svg className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                          <path d="M3 8h10M9 4l4 4-4 4" />
-                        </svg>
-                      )}
-                    </button>
-                  </div>
-                </motion.form>
-              )}
-            </AnimatePresence>
-          </div>
+                  <button
+                    type="submit"
+                    disabled={state === 'loading'}
+                    className="group flex items-center justify-between bg-ink px-5 py-5 text-left text-[17px] font-medium text-void transition-colors duration-300 hover:bg-signal disabled:cursor-not-allowed disabled:opacity-70 md:col-span-2 md:px-7 md:py-6"
+                  >
+                    {state === 'loading' ? 'Sending…' : 'Send message'}
+                    <svg className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-1" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                  </button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
         </FadeUp>
+
       </div>
     </section>
   )

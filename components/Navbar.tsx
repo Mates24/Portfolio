@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { EASE_OUT } from './fx/primitives'
-import { FlagMark } from './fx/FlagMark'
 
 const NAV_LINKS = [
   { label: 'About',   href: '#about'   },
@@ -88,7 +87,6 @@ export default function Navbar() {
       >
         <div className="container-wide flex h-[72px] items-center justify-between">
           <a href="#hero" className="group flex items-center font-display text-[19px] font-semibold tracking-[-0.02em]" aria-label="Mathias.dev, back to top">
-            <FlagMark className="mr-2.5 h-[1.05em] w-[1.05em]" />
             <span className="text-ink">Mathias</span>
             <span className="text-fog">.dev</span>
           </a>
