@@ -67,7 +67,7 @@ export default function Footer() {
       <div className="container-wide">
         <div className="type-meta flex flex-col justify-between gap-2 border-t border-[var(--line)] py-6 text-fog sm:flex-row">
           <p>© {YEAR} Mathias Matejčík</p>
-          <p>Designed and built by me</p>
+          <p>Design &amp; code</p>
         </div>
       </div>
     </footer>
