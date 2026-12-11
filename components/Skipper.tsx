@@ -44,7 +44,7 @@ function Sea() {
     const x = 90 + progress.get() * (W - 180)
     const y = waveY(FRONT, x, t)
     const slope = (waveY(FRONT, x + 6, t) - waveY(FRONT, x - 6, t)) / 12
-    boat.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + 1).toFixed(1)}) rotate(${((Math.atan(slope) * 180) / Math.PI).toFixed(2)})`)
+    boat.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - 3.5).toFixed(1)}) rotate(${((Math.atan(slope) * 180) / Math.PI).toFixed(2)})`)
   })
 
   return (

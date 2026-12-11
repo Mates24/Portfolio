@@ -19,7 +19,7 @@ function LocalTime() {
 }
 
 const rise = (delay: number) => ({
-  initial: { y: '105%' },
+  initial: { y: '140%' },
   animate: { y: '0%' },
   transition: { delay, duration: 1.1, ease: EASE_OUT },
 })

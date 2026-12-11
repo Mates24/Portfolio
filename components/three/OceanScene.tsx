@@ -290,7 +290,7 @@ function makeHull(widthSeg: number, heightSeg: number) {
 
 /* ── Holographic sailboat ───────────────────────────────────── */
 const YAW = -0.95       // heading, radians
-const FREEBOARD = 0.32  // deck height above the mean surface under the hull
+const FREEBOARD = 0.42  // deck height above the mean surface under the hull
 const HEEL = 0.05       // slight lean from the wind
 function Sailboat({ position, speed, scale = 1 }: { position: [number, number, number]; speed: number; scale?: number }) {
   const time  = useRef(0)
@@ -351,7 +351,7 @@ function Sailboat({ position, speed, scale = 1 }: { position: [number, number, n
 
   const float = useRef<THREE.Group>(null)
   const hull  = useRef<THREE.Group>(null)
-  const pose  = useRef({ y: 0, pitch: 0, roll: 0 })
+  const pose  = useRef<{ y: number; pitch: number; roll: number } | null>(null)
 
   useFrame((_, dt) => {
     time.current += dt * speed
@@ -370,11 +370,18 @@ function Sailboat({ position, speed, scale = 1 }: { position: [number, number, n
     const left  = wave(x - sx * B, z - sz * B, t)
     const mid   = wave(x, z, t)
 
+    const target = {
+      y:     (bow + stern + right + left + mid) / 5 + FREEBOARD,
+      pitch: -Math.atan2(bow - stern, 2 * L),
+      roll:  Math.atan2(right - left, 2 * B) * 0.5 + HEEL,
+    }
+    // Start already floating at the right height instead of rising out of the water on load.
+    if (!pose.current) pose.current = { ...target }
     const k = 1 - Math.exp(-dt * 2.5)
     const p = pose.current
-    p.y     += ((bow + stern + right + left + mid) / 5 + FREEBOARD - p.y) * k
-    p.pitch += (-Math.atan2(bow - stern, 2 * L) - p.pitch) * k
-    p.roll  += (Math.atan2(right - left, 2 * B) * 0.5 + HEEL - p.roll) * k
+    p.y     += (target.y - p.y) * k
+    p.pitch += (target.pitch - p.pitch) * k
+    p.roll  += (target.roll - p.roll) * k
 
     float.current.position.y = p.y / scale // parent group is scaled; wave heights are world units
     hull.current.rotation.set(p.pitch, YAW, p.roll, 'YXZ')
