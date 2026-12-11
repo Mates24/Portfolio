@@ -111,7 +111,13 @@ export default function Projects() {
 
       <div className="container-wide mt-12 grid grid-cols-1 gap-6 md:mt-20 md:grid-cols-2 md:gap-8">
         {PROJECTS.map((p, i) => (
-          <Ticket key={p.slug} project={p} index={i} featured={i === 0} />
+          <Ticket
+            key={p.slug}
+            project={p}
+            index={i}
+            // First card is wide; the last one too when the rest would leave it alone in its row.
+            featured={i === 0 || (i === PROJECTS.length - 1 && (PROJECTS.length - 1) % 2 === 1)}
+          />
         ))}
       </div>
     </section>

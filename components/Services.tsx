@@ -5,7 +5,7 @@ import { EASE_OUT, SectionTitle } from './fx/primitives'
 
 const SERVICES = [
   {
-    title: 'Websites and e-shops',
+    title: 'Websites and e\u2011shops',
     desc:  'Product catalogues, booking systems and admin panels that the owner can run alone. Usually Next.js with PostgreSQL, sometimes WordPress when the client already lives there.',
   },
   {
