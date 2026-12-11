@@ -20,7 +20,7 @@ function Card({
   // Entry: the card swings up from a tilted plane
   const enter    = useScrollProgress({ target: ref, offset: ['start end', 'start start'] })
   const rotateX  = useTransform(enter, [0, 1], [22, 0])
-  const imgScale = useTransform(enter, [0, 1], [1.25, 1])
+  const imgScale = useTransform(enter, [0, 1], [1.12, 1])
 
   // Stack: card i pins at progress i/(total-1); the next card covers it one step later.
   const step        = 1 / (total - 1)
@@ -31,6 +31,7 @@ function Card({
   const dim         = useTransform(progress, isLast ? [0, 1] : [start + step * 0.3, Math.min(start + step, 1)], [0, isLast ? 0 : 0.6])
 
   const isContain = project.imageFit === 'contain'
+  const isBrowser = project.imageFit === 'browser'
 
   return (
     <div ref={ref} className="sticky top-0 flex h-[100svh] items-center justify-center">
@@ -39,7 +40,7 @@ function Card({
         target="_blank"
         rel="noopener noreferrer"
         style={{ scale, rotateX, top: `calc(${index * 14}px - 2vh)`, transformPerspective: 1400, transformOrigin: '50% 0%', ['--glow' as string]: project.accent }}
-        className="group relative grid h-[min(80svh,660px)] w-full grid-rows-[45%_1fr] overflow-hidden rounded-2xl border border-[var(--line)] bg-abyss transition-[border-color,box-shadow] duration-700 hover:border-[rgba(var(--glow),0.45)] hover:shadow-[0_0_90px_-20px_rgba(var(--glow),0.45)] md:grid-cols-[1fr_1.3fr] md:grid-rows-1"
+        className="group relative grid h-[min(80svh,660px)] w-full grid-rows-[45%_1fr] overflow-hidden rounded-2xl border border-[var(--line)] bg-abyss transition-[border-color,box-shadow] duration-700 hover:border-[rgba(var(--glow),0.45)] hover:shadow-[0_0_90px_-20px_rgba(var(--glow),0.45)] md:grid-cols-[1fr_1.45fr] md:grid-rows-1"
       >
         <div className="order-2 flex flex-col justify-between p-6 md:order-1 md:p-10">
           <p className="text-[14px] text-fog">{project.category}</p>
@@ -58,27 +59,49 @@ function Card({
           </span>
         </div>
 
-        <div className="relative order-1 overflow-hidden md:order-2" style={{ background: project.imageBg ?? '#0b1422' }}>
-          <motion.div className="absolute inset-0" style={{ scale: imgScale }}>
-            <div className="absolute inset-0 transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]">
+        {isBrowser ? (
+          /* Website: the whole screenshot in a browser-window frame, never cropped */
+          <div
+            className="relative order-1 flex items-center justify-center overflow-hidden px-5 pt-5 md:order-2 md:p-8 lg:p-10"
+            style={{ background: `radial-gradient(80% 70% at 50% 55%, rgba(${project.accent},0.16), transparent 70%), #0b1422` }}
+          >
+            <motion.div
+              className="w-full max-w-[760px] overflow-hidden rounded-xl border border-[var(--line-bright)] bg-[#11161f] shadow-[0_30px_70px_-25px_rgba(0,0,0,0.8)] transition-transform duration-700 ease-[var(--ease-out)] group-hover:-translate-y-1.5"
+              style={{ scale: imgScale }}
+            >
+              <div className="flex h-7 items-center gap-1.5 border-b border-[var(--line)] px-3 md:h-8">
+                <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.18)]" />
+                <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.18)]" />
+                <span className="h-2 w-2 rounded-full bg-[rgba(236,239,242,0.18)]" />
+                <span className="ml-3 truncate rounded-md bg-[rgba(236,239,242,0.06)] px-2.5 py-0.5 text-[11px] text-fog md:text-[12px]">
+                  {new URL(project.href).hostname.replace(/^www\./, '')}
+                </span>
+              </div>
               <Image
                 src={project.image}
-                alt={project.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 60vw"
-                className={isContain ? 'object-contain p-[12%] md:p-[16%]' : 'object-cover'}
+                alt={`${project.title} website`}
+                width={1600}
+                height={1000}
+                sizes="(max-width: 768px) 100vw, 55vw"
+                className="block h-auto w-full"
               />
-            </div>
-          </motion.div>
-          {project.logo && (
-            <>
-              <div className="absolute inset-0 bg-[rgba(20,10,4,0.45)]" />
-              <div className="absolute inset-0 flex items-center justify-center p-[18%]">
-                <Image src={project.logo} alt="" width={640} height={192} className="h-auto w-full max-w-[340px]" />
+            </motion.div>
+          </div>
+        ) : (
+          <div className="relative order-1 overflow-hidden md:order-2" style={{ background: project.imageBg ?? '#0b1422' }}>
+            <motion.div className="absolute inset-0" style={{ scale: imgScale }}>
+              <div className="absolute inset-0 transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]">
+                <Image
+                  src={project.image}
+                  alt={project.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 60vw"
+                  className={isContain ? 'object-contain p-[12%] md:p-[16%]' : 'object-cover'}
+                />
               </div>
-            </>
-          )}
-        </div>
+            </motion.div>
+          </div>
+        )}
 
         <motion.div className="pointer-events-none absolute inset-0 z-20 bg-void" style={{ opacity: dim }} />
       </motion.a>

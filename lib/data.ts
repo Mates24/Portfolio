@@ -8,9 +8,9 @@ export interface Project {
   href:      string
   cta:       string
   image:     string
-  imageFit?: 'cover' | 'contain'
+  /** browser: a website screenshot (16:10), shown whole inside a browser-window frame */
+  imageFit?: 'cover' | 'contain' | 'browser'
   imageBg?:  string
-  logo?:     string
   accent:    string
 }
 
@@ -37,7 +37,7 @@ export const PROJECTS: Project[] = [
     href:     'https://posteleliptov.sk',
     cta:      'Visit site',
     image:    '/projects/posteleliptov.jpg',
-    logo:     '/projects/posteleliptov-logo.png',
+    imageFit: 'browser',
     accent:   '199,174,141',
   },
   {
@@ -49,6 +49,7 @@ export const PROJECTS: Project[] = [
     href:     'https://pvparking.sk',
     cta:      'Visit site',
     image:    '/projects/pvparking.jpg',
+    imageFit: 'browser',
     accent:   '215,68,56',
   },
   {
@@ -60,17 +61,19 @@ export const PROJECTS: Project[] = [
     href:     'https://pvautoservis.sk',
     cta:      'Visit site',
     image:    '/projects/pvautoservis.jpg',
+    imageFit: 'browser',
     accent:   '239,68,56',
   },
   {
     slug:     'chata-claudia',
     title:    'Chata Claudia',
     category: 'Website · Booking system',
-    desc:     'Full website with an integrated booking system for a mountain chalet in Demänovská Dolina. Mobile-first, fast, and easy for the owner to manage.',
+    desc:     'Website, booking system and admin for a mountain chalet in Demänovská Dolina. Redesigned in 2026 together with the guest e-mails and the online guest form, with a security pass on the API and availability kept in sync with other booking calendars.',
     tags:     ['Next.js', 'TypeScript', 'Tailwind', 'GSAP', 'PocketBase', 'Railway', 'Cloudflare'],
     href:     'https://chataclaudia.sk',
     cta:      'Visit site',
-    image:    '/projects/featured.jpg',
+    image:    '/projects/chataclaudia.jpg',
+    imageFit: 'browser',
     accent:   '134,239,172',
   },
   {
@@ -82,6 +85,7 @@ export const PROJECTS: Project[] = [
     href:     'https://krovmat.eu',
     cta:      'Visit site',
     image:    '/projects/krovmat.jpg',
+    imageFit: 'browser',
     accent:   '255,138,76',
   },
   {
@@ -104,6 +108,7 @@ export const PROJECTS: Project[] = [
     href:     'https://sadrokartonydunaj.sk',
     cta:      'Visit site',
     image:    '/projects/sadrokartonydunaj.jpg',
+    imageFit: 'browser',
     accent:   '120,170,255',
   },
 ]
