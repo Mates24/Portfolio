@@ -12,6 +12,17 @@ export default function Intro() {
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
+    // Already played during this visit: skip straight to the page.
+    let seen = false
+    try { seen = !!sessionStorage.getItem('intro-seen') } catch {}
+    if (seen) {
+      // CSS already hides the screen (html.intro-seen); unmount it and let the hero rise.
+      queueMicrotask(() => {
+        setVisible(false)
+        finishIntro()
+      })
+      return
+    }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     document.documentElement.style.overflow = 'hidden'
     let cancelled = false
@@ -21,6 +32,7 @@ export default function Intro() {
       setVisible(false)
       finishIntro()
       document.documentElement.style.overflow = ''
+      try { sessionStorage.setItem('intro-seen', '1') } catch {}
     })
     return () => {
       cancelled = true

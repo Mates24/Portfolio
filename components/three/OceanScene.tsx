@@ -466,8 +466,9 @@ export default function OceanScene({ active }: { active: boolean }) {
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 1.75]}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      // Phones already have dense screens: cap the pixel ratio and skip MSAA to save battery.
+      dpr={isMobile ? [1, 1.5] : [1, 1.75]}
+      gl={{ antialias: !isMobile, alpha: true, powerPreference: isMobile ? 'default' : 'high-performance' }}
       camera={{ position: [0, 2.1, 9.5], fov: isMobile ? 62 : 48, near: 0.1, far: 200 }}
     >
       <ambientLight intensity={1.6} />

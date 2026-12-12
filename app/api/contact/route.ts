@@ -17,7 +17,41 @@ const MAX_EMAIL = 200
 const MAX_SUBJECT = 200
 const MAX_MESSAGE = 5000
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const MAX_BODY_BYTES = 16_000
+
+const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/
+
+/*
+ * Rate limit: at most 5 messages per IP every 10 minutes. Kept in memory, so each
+ * serverless instance counts on its own; it stops scripted floods, not a determined
+ * attacker. For a hard limit add a Vercel Firewall rule on /api/contact.
+ */
+const WINDOW_MS = 10 * 60 * 1000
+const MAX_PER_WINDOW = 5
+const hits = new Map<string, number[]>()
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now()
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
+  recent.push(now)
+  hits.set(ip, recent)
+  if (hits.size > 5000) {
+    for (const [key, times] of hits) if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key)
+  }
+  return recent.length > MAX_PER_WINDOW
+}
+
+/* Only accept posts made from this site's own pages. */
+function sameOrigin(req: Request): boolean {
+  const origin = req.headers.get('origin')
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host')
+  if (!origin || !host) return false
+  try {
+    return new URL(origin).host === host
+  } catch {
+    return false
+  }
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -28,11 +62,32 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
+/* Strings only, without control characters (newlines and tabs are kept). */
 function asTrimmedString(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
+  return typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim() : ''
+}
+
+/* Single-line fields must not carry line breaks (they end up in email headers). */
+function oneLine(value: string): string {
+  return value.replace(/[\r\n\u2028\u2029]+/g, ' ')
 }
 
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) {
+    return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
+  }
+  if (!req.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
+    return NextResponse.json({ error: 'Unsupported content type.' }, { status: 415 })
+  }
+
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
+  if (rateLimited(ip)) {
+    return NextResponse.json(
+      { error: 'Too many messages. Please try again in a few minutes.' },
+      { status: 429, headers: { 'Retry-After': '600' } }
+    )
+  }
+
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) {
     console.error('[contact] RESEND_API_KEY is not set')
@@ -44,7 +99,13 @@ export async function POST(req: Request) {
 
   let body: Record<string, unknown>
   try {
-    body = await req.json()
+    const raw = await req.text()
+    if (raw.length > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Message is too long.' }, { status: 413 })
+    }
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object')
+    body = parsed as Record<string, unknown>
   } catch {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
   }
@@ -54,9 +115,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true })
   }
 
-  const name = asTrimmedString(body.name)
+  const name = oneLine(asTrimmedString(body.name))
   const email = asTrimmedString(body.email)
-  const subject = asTrimmedString(body.subject)
+  const subject = oneLine(asTrimmedString(body.subject))
   const message = asTrimmedString(body.message)
 
   if (!name || !email || !subject || !message) {
@@ -97,13 +158,13 @@ export async function POST(req: Request) {
       from:    FROM_EMAIL,
       to:      TO_EMAIL,
       replyTo: email,
-      subject: `[Portfolio] ${subject.replace(/[\r\n]+/g, ' ')}`,
+      subject: `[Portfolio] ${subject}`,
       text:    `Name: ${name}\nEmail: ${email}\n\n${message}`,
       html: `
         <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#03070d;color:#eceff2;border-radius:12px;">
           <p style="font-size:12px;color:#8c97a5;margin:0 0 24px;">New message from your portfolio</p>
           <h2 style="font-size:20px;font-weight:700;margin:0 0 4px;color:#eceff2;">${safeSubject}</h2>
-          <p style="font-size:13px;color:#7fd8ec;margin:0 0 24px;">${safeName} &lt;${safeEmail}&gt;</p>
+          <p style="font-size:13px;color:#f2c230;margin:0 0 24px;">${safeName} &lt;${safeEmail}&gt;</p>
           <div style="border-top:1px solid rgba(236,239,242,0.12);padding-top:20px;">
             <p style="font-size:14px;line-height:1.75;color:#c9d1da;margin:0;">${safeMessage}</p>
           </div>
