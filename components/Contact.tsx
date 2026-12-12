@@ -154,6 +154,11 @@ export default function Contact() {
                     className="group flex items-center justify-between bg-void px-5 py-6 text-left text-ink transition-colors duration-300 hover:bg-[#151a22] disabled:cursor-not-allowed disabled:opacity-70 md:col-span-2 md:px-7 md:py-7"
                   >
                     <span className="type-wide text-[clamp(1.3rem,2.4vw,2rem)]">{state === 'loading' ? 'Sending…' : 'Send message'}</span>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-signal text-void transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1">
+                      <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M3 8h10M9 4l4 4-4 4" />
+                      </svg>
+                    </span>
                   </button>
                 </div>
               </motion.form>

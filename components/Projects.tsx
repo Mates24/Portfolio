@@ -64,8 +64,8 @@ function Ticket({ project, featured }: { project: Project; featured: boolean }) 
           </h3>
           <p className="mt-3 max-w-[52ch] text-[15.5px] leading-relaxed text-[#b4bcc6]">{project.summary}</p>
         </div>
-        <span className="shrink-0 pt-2 text-[15px] text-[#b4bcc6] transition-colors duration-300 group-hover:text-signal">
-          <span className="link-line">{new URL(project.href).hostname.replace(/^www\./, '').replace('apps.apple.com', 'App Store')}</span>
+        <span className="shrink-0 pt-2 text-right text-[15px] text-[#8b93a0] transition-colors duration-300 group-hover:text-signal">
+          {project.kind}
         </span>
       </div>
     </motion.a>
