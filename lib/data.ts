@@ -29,8 +29,8 @@ export const PROJECTS: Project[] = [
     summary:  'A digital yacht logbook for skippers and charter crews, with voyages, crew lists, maps and PDF export. On the App Store.',
     href:     'https://apps.apple.com/us/app/logbook-digital-yacht-log/id6762569859',
     image:    '/projects/logbook.png',
-    imageFit: 'cover', // square image with the icon centred on plain grey: cropping only trims empty space
-    imageBg:  '#cfd8e0',
+    imageFit: 'cover', // square image with the icon centred on plain beige (LogBook's own app colour): cropping only trims empty space
+    imageBg:  '#d6ccb4',
   },
   {
     slug:     'postele-liptov',
