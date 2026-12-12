@@ -5,7 +5,7 @@
   --font-body:    var(--nf-display), ui-sans-serif, sans-serif;
   --font-wide:    var(--nf-wide), ui-sans-serif, sans-serif;
 
-  --color-paper:   #ebe9e3;   /* light sections */
+  --color-paper:   #e4e8ed;   /* light sections: cool grey, not cream */
   --color-graphite:#0f1217;   /* text on paper */
 
   --color-void:    #03070d;
@@ -79,9 +79,7 @@ body {
 
 /* Small uppercase metadata (corners, captions) */
 .type-meta {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 14px;
 }
 
 /* If scripts never run, the loading screen still gets out of the way. */

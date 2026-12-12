@@ -16,7 +16,6 @@ function Row({ domain, index, progress }: { domain: (typeof SKILL_DOMAINS)[numbe
     <div className="border-t border-[var(--line)] py-6 md:py-8">
       <div className="container-wide flex items-baseline justify-between">
         <h3 className="type-meta text-mist">{domain.title}</h3>
-        <p className="type-meta tabular-nums text-fog">{domain.skills.length} tools</p>
       </div>
       <motion.ul style={{ x }} className="mt-4 flex w-max gap-[0.45em] whitespace-nowrap pl-5 md:pl-12 text-[clamp(2.2rem,6.4vw,6.4rem)] md:mt-5">
         {names.map((name, i) => {

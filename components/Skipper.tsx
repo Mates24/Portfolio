@@ -2,7 +2,7 @@
 import { useRef } from 'react'
 import Image from 'next/image'
 import { motion, useAnimationFrame, useInView } from 'framer-motion'
-import { ArrowUpRight, EASE_OUT, FadeUp, RevealLines, useScrollProgress } from './fx/primitives'
+import { FadeUp, RevealLines, useScrollProgress } from './fx/primitives'
 
 const LOGBOOK_URL = 'https://apps.apple.com/us/app/logbook-digital-yacht-log/id6762569859'
 
@@ -76,11 +76,7 @@ function LogBookCard() {
       href={LOGBOOK_URL}
       target="_blank"
       rel="noopener noreferrer"
-      initial={{ opacity: 0, y: 40, rotate: 1.5 }}
-      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.9, ease: EASE_OUT }}
-      className="group flex flex-col overflow-hidden rounded-[22px] bg-[#d6ccb4] text-graphite sm:flex-row"
+      className="group flex flex-col overflow-hidden rounded-[22px] bg-ink text-graphite sm:flex-row"
     >
       <div className="relative aspect-square w-full shrink-0 sm:w-[42%]">
         <Image src="/projects/logbook.png" alt="LogBook app icon" fill sizes="(max-width: 640px) 100vw, 300px" className="object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
@@ -92,10 +88,7 @@ function LogBookCard() {
             A digital yacht logbook for skippers and charter crews: voyages, crew, maps, statistics and PDF export. Designed and built by me.
           </p>
         </div>
-        <span className="flex items-center gap-3 text-[15px] font-semibold">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-graphite text-signal transition-transform duration-500 ease-[var(--ease-out)] group-hover:rotate-45">
-            <ArrowUpRight className="h-4 w-4" />
-          </span>
+        <span className="link-line w-fit text-[15px] font-semibold">
           On the App Store
         </span>
       </div>

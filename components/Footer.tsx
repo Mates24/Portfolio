@@ -15,7 +15,7 @@ export default function Footer() {
               {s.label}
             </a>
           ))}
-          <a href="#hero" className="link-line text-ink">Back to top ↑</a>
+          <a href="#hero" className="link-line text-ink">Back to top</a>
         </nav>
       </div>
       <div className="container-wide">

@@ -109,12 +109,9 @@ export default function Navbar() {
             </nav>
             <a
               href="#contact"
-              className={`group flex h-11 items-center gap-2 rounded-full pl-5 pr-4 text-[14px] font-semibold transition-colors duration-300 ${active === 'contact' ? 'bg-void text-signal' : 'bg-signal text-void hover:bg-ink'}`}
+              className={`group flex h-11 items-center rounded-full px-5 text-[14px] font-semibold transition-colors duration-300 ${active === 'contact' ? 'bg-void text-signal' : 'bg-signal text-void hover:bg-ink'}`}
             >
               Contact
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
             </a>
           </div>
 

@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EMAIL } from '@/lib/data'
-import { ArrowUpRight, EASE_OUT, FadeUp, RevealLines } from './fx/primitives'
+import { EASE_OUT, FadeUp, RevealLines } from './fx/primitives'
 
 type FormState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -61,7 +61,6 @@ export default function Contact() {
           <FadeUp delay={0.1} className="lg:pb-3 lg:text-right">
             <a href={`mailto:${EMAIL}`} className="group inline-flex items-center gap-2 text-[clamp(1.1rem,1.7vw,1.4rem)] font-semibold">
               <span className="link-line">{EMAIL}</span>
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
             <p className="mt-2 text-[16px] text-[rgba(3,7,13,0.7)]">I usually reply within a day.</p>
           </FadeUp>
@@ -78,7 +77,7 @@ export default function Contact() {
                 transition={{ duration: 0.5, ease: EASE_OUT }}
                 className="border-2 border-void p-8 md:p-14"
               >
-                <p className="type-wide text-[clamp(1.8rem,3.6vw,3.2rem)]">Message received.</p>
+                <p className="type-wide text-[clamp(1.8rem,3.6vw,3.2rem)]">Thanks, I have your message.</p>
                 <p className="mt-4 text-[17px] text-[rgba(3,7,13,0.75)]">Thanks for writing. I&apos;ll reply to the address you gave me.</p>
                 <button onClick={() => setState('idle')} className="link-line mt-8 text-[15px] font-semibold">
                   Write another message
@@ -155,11 +154,6 @@ export default function Contact() {
                     className="group flex items-center justify-between bg-void px-5 py-6 text-left text-ink transition-colors duration-300 hover:bg-[#151a22] disabled:cursor-not-allowed disabled:opacity-70 md:col-span-2 md:px-7 md:py-7"
                   >
                     <span className="type-wide text-[clamp(1.3rem,2.4vw,2rem)]">{state === 'loading' ? 'Sending…' : 'Send message'}</span>
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-signal text-void transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1">
-                      <svg className="h-5 w-5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                        <path d="M3 8h10M9 4l4 4-4 4" />
-                      </svg>
-                    </span>
                   </button>
                 </div>
               </motion.form>

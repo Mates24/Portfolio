@@ -25,14 +25,9 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="group mt-8 inline-flex w-fit items-center gap-3 rounded-full bg-signal py-2 pl-6 pr-2 text-[15px] font-semibold text-void transition-colors duration-300 hover:bg-ink"
+          className="group mt-8 inline-flex w-fit items-center rounded-full bg-signal px-7 py-4 text-[15px] font-semibold text-void transition-colors duration-300 hover:bg-ink"
         >
           Back to the homepage
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-void text-signal transition-transform duration-500 group-hover:-translate-x-0.5">
-            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M13 8H3M7 4 3 8l4 4" />
-            </svg>
-          </span>
         </Link>
       </section>
 

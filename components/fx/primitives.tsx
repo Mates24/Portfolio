@@ -66,28 +66,9 @@ export function RevealLines({
   )
 }
 
-export function FadeUp({
-  children,
-  delay = 0,
-  className = '',
-  y = 24,
-}: {
-  children: ReactNode
-  delay?: number
-  className?: string
-  y?: number
-}) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.9, delay, ease: EASE_OUT }}
-    >
-      {children}
-    </motion.div>
-  )
+/* Plain wrapper. Content no longer fades in on scroll; kept so call sites stay simple. */
+export function FadeUp({ children, className = '' }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
+  return <div className={className}>{children}</div>
 }
 
 /* Pointer-driven 3D tilt. */

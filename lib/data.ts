@@ -30,7 +30,7 @@ export const PROJECTS: Project[] = [
     href:     'https://apps.apple.com/us/app/logbook-digital-yacht-log/id6762569859',
     image:    '/projects/logbook.png',
     imageFit: 'cover', // square image with the icon centred on plain beige: cropping only trims empty space
-    imageBg:  '#d6ccb4',
+    imageBg:  '#cfd8e0',
   },
   {
     slug:     'postele-liptov',

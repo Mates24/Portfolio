@@ -59,7 +59,7 @@ function Dial({ active }: { active: number }) {
       </svg>
       <div className="absolute inset-0 flex items-end justify-center pb-[24%]">
         <p className="type-wide text-[clamp(2.2rem,5vw,3.8rem)] tabular-nums text-ink">
-          {String(active + 1).padStart(2, '0')}<span className="text-fog">/03</span>
+          {String((BEARINGS[active] + 360) % 360).padStart(3, '0')}<span className="text-fog">°</span>
         </p>
       </div>
     </div>
@@ -90,9 +90,6 @@ export default function Services() {
                     aria-expanded={active === i}
                     className="flex w-full items-baseline gap-5 py-6 text-left md:py-8"
                   >
-                    <span className={`type-meta transition-colors duration-500 ${active === i ? 'text-signal' : 'text-fog'}`}>
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
                     <span className={`type-wide text-[clamp(1.4rem,2.8vw,2.5rem)] transition-colors duration-500 ${active === i ? 'text-ink' : 'text-fog'}`}>
                       {s.title}
                     </span>
