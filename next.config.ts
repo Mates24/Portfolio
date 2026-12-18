@@ -6,6 +6,10 @@ const isDev = process.env.NODE_ENV !== 'production'
  * Content Security Policy. Everything is served from this site; the only outside host is
  * vercel.live, the toolbar Vercel shows on preview deployments. Next.js needs inline scripts
  * for hydration, and in development also eval and a websocket for hot reload.
+ *
+ * No `upgrade-insecure-requests`: every asset is same-origin, so on HTTPS it changes nothing,
+ * and on a plain-HTTP preview (e.g. the home server over Tailscale) it makes the browser
+ * request CSS, JS and images over HTTPS, which fails and leaves the page unstyled.
  */
 const csp = [
   "default-src 'self'",
@@ -20,7 +24,6 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ['upgrade-insecure-requests']),
 ].join('; ')
 
 const securityHeaders = [
