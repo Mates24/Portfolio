@@ -1,0 +1,83 @@
+# Home server watchdog.
+#
+# The server publishes a heartbeat to a private ntfy.sh topic every 10 minutes (cron job on
+# the server). This workflow checks that topic every 10 minutes. If no heartbeat arrived in
+# the last 30 minutes it sends one "offline" push to the alert topic, and one "back online"
+# push once heartbeats return. The phone subscribes to the alert topic in the ntfy app.
+#
+# Repository secrets:
+#   NTFY_HEARTBEAT_TOPIC  topic the server publishes to
+#   NTFY_ALERT_TOPIC      topic the phone subscribes to
+#
+# GitHub may start scheduled runs several minutes late, so expect alerts 30-45 minutes
+# after the server goes down. Scheduled workflows in public repositories are paused after
+# 60 days without repository activity; GitHub emails a link to turn them back on.
+
+name: Homeserver monitor
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: homeserver-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check heartbeat and notify
+        env:
+          HEARTBEAT_TOPIC: ${{ secrets.NTFY_HEARTBEAT_TOPIC }}
+          ALERT_TOPIC: ${{ secrets.NTFY_ALERT_TOPIC }}
+          MAX_SILENCE_SECONDS: '1800'
+        run: |
+          set -euo pipefail
+
+          if [ -z "${HEARTBEAT_TOPIC}" ] || [ -z "${ALERT_TOPIC}" ]; then
+            echo "::error::Set the NTFY_HEARTBEAT_TOPIC and NTFY_ALERT_TOPIC repository secrets."
+            exit 1
+          fi
+
+          now=$(date +%s)
+
+          last_heartbeat=$(curl -fsS -m 20 "https://ntfy.sh/${HEARTBEAT_TOPIC}/json?poll=1&since=6h" \
+            | jq -s '[.[] | select(.event == "message") | .time] | max // 0')
+
+          last_alert=$(curl -fsS -m 20 "https://ntfy.sh/${ALERT_TOPIC}/json?poll=1&since=6h" \
+            | jq -rs '[.[] | select(.event == "message")] | sort_by(.time) | last | (.tags // [])
+                      | if any(. == "down") then "down" elif any(. == "up") then "up" else "none" end')
+
+          silence=$(( now - last_heartbeat ))
+          echo "Last heartbeat ${silence}s ago, last alert state: ${last_alert}"
+
+          if [ "${silence}" -gt "${MAX_SILENCE_SECONDS}" ]; then
+            if [ "${last_alert}" != "down" ]; then
+              if [ "${last_heartbeat}" -eq 0 ]; then
+                body="Ziadny signal zo servera za posledne hodiny."
+              else
+                body="Posledny signal pred $(( silence / 60 )) min. Skontroluj prud, internet a laptop."
+              fi
+              curl -fsS -m 20 \
+                -H "Title: Homeserver je offline" \
+                -H "Tags: down,rotating_light" \
+                -H "Priority: urgent" \
+                -d "${body}" \
+                "https://ntfy.sh/${ALERT_TOPIC}" > /dev/null
+              echo "Sent offline alert."
+            fi
+          else
+            if [ "${last_alert}" = "down" ]; then
+              curl -fsS -m 20 \
+                -H "Title: Homeserver je znova online" \
+                -H "Tags: up,white_check_mark" \
+                -d "Server opat posiela signal." \
+                "https://ntfy.sh/${ALERT_TOPIC}" > /dev/null
+              echo "Sent back-online notice."
+            fi
+          fi
